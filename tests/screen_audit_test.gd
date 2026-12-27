@@ -38,7 +38,8 @@ func _run() -> void:
 				app._show_levels();await settle()
 				var map = app.find_child("JourneyMap",true,false)
 				check(map.dark_mode==dark,"Map palette follows global theme")
-				check(not app.find_child("CampaignMapScroll",true,false).get_h_scroll_bar().is_visible_in_tree(),"Map has only intentional vertical scrolling")
+				check(app.find_child("CampaignMapScroll",true,false)==null,"Level pages do not need a scroll container")
+				check(map.get_global_rect().end.y < app.banner.get_global_rect().position.y,"Level grid fits above the banner")
 				for index in [0,30,75,140]:
 					if index>0: app.progress.records[app.levels[index-1].id]={"version":1,"stars":1,"best_moves":50}
 					app._start(index,true);app._close_modal(false);await settle()

@@ -34,9 +34,14 @@ func _ready() -> void:
 		cloud_available = native.is_cloud_configured()
 		cloud_debug_details = native.is_debug_build()
 		native.safe_area.connect(func(width: int, top: int): safe_area_changed.emit(float(width), float(top)))
+		_banner_size(native.get_banner_width_px(), native.get_banner_height_px())
 		native.initialize_services()
 		if state.cloud_enabled and cloud_available:
 			_connect_cloud()
+
+func set_dark_mode(dark: bool) -> void:
+	if native != null:
+		native.set_system_bar_theme(dark)
 
 func completed(level: Dictionary) -> void:
 	state.completed(int(level.get("number", 0)))

@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-09",
+  "version": "0.6.2",
+  "version_code": 9,
+  "package": "com.frontmakers.arenis",
+  "change": "Level selection in a paginated three-column, five-row grid",
+  "levels_per_page": 15,
+  "campaign_levels": 150,
+  "campaign_pages": 10,
+  "behavior": {
+    "opens_at_current_attempt_or_first_incomplete": true,
+    "tile_selects_without_starting": true,
+    "primary_action_plays_resumes_or_replays": true,
+    "future_pages_browsable_but_locked": true,
+    "locked_page_action_returns_to_current": true,
+    "number_centered_with_stars_or_lock": true,
+    "home_scroll_removed": true,
+    "existing_progress_preserved": true,
+    "rules_boards_cloud_schema_and_ad_policy_unchanged": true
+  },
+  "validation": {
+    "checks": 8115,
+    "suites": 21,
+    "cli_scenarios": 6,
+    "failures": 0,
+    "grid_checks": 616,
+    "viewport_sizes": [
+      [
+        540,
+        960
+      ],
+      [
+        540,
+        800
+      ]
+    ],
+    "safe_top_units": 28,
+    "banner_height_units": 90,
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "languages": [
+      "pt_BR",
+      "en",
+      "es_419"
+    ],
+    "summaries": [
+      "LEVEL GRID: 616 checks, 0 failures",
+      "AD POLICY: 46 checks, 0 failures",
+      "JOURNEY: 2708 checks, 0 failures",
+      "SCREEN AUDIT: 588 checks, 0 failures",
+      "RULES: 88 checks, 0 failures",
+      "UI: 13 checks, 0 failures",
+      "SOLVER/CATALOG: 237 checks, 0 failures",
+      "IDENTITY: 18 checks, 0 failures",
+      "LAYOUT/SETTINGS: 24 checks, 0 failures",
+      "CAMPAIGN: 2545 checks, 0 failures",
+      "POLISH: 37 checks, 0 failures",
+      "REFINEMENT: 44 checks, 0 failures",
+      "PROGRESS/THEME: 29 checks, 0 failures",
+      "SAND ENDING: 13 checks, 0 failures",
+      "PALETTE: 37 checks, 0 failures",
+      "MECHANIC INTRO: 28 checks, 0 failures",
+      "SESSIONS: 20 checks, 0 failures",
+      "LOCALIZATION: 937 checks, 0 failures",
+      "BASIC TUTORIAL: 12 checks, 0 failures",
+      "ANDROID SERVICES: 58 checks, 0 failures",
+      "ANDROID FLOW: 17 checks, 0 failures"
+    ],
+    "rendered_previews": 6,
+    "visually_reviewed": [
+      "grid-light",
+      "grid-dark",
+      "short-safe-insets",
+      "last-page-spanish"
+    ]
+  },
+  "native": {
+    "installed_this_revision": true,
+    "device_runtime_tested_this_revision": true,
+    "date": "2026-12-09",
+    "model": "SM-S918B",
+    "previous_version": "0.6.1",
+    "previous_version_code": 8,
+    "installed_version": "0.6.2",
+    "installed_version_code": 9,
+    "install_mode": "adb install -r; no uninstall or data clearing",
+    "install_result": "Success",
+    "launch_result": "Status: ok; process present",
+    "validation_scope": "Package update and cold launch only; full grid behavior covered by desktop suites and rendered previews"
+  },
+  "captures": "docs/relatorios/imagens/grade-0.6.2",
+  "apk": {
+    "path": "build/android/arenis-grid-0.6.2-debug.apk",
+    "bytes": 253688029,
+    "sha256": "326cc847087e2dfb75505cf5f39c7873dc629f661f9313a00655c17eca9a26aa",
+    "signature_verified": true,
+    "sample_ads": true,
+    "arm64_present": true,
+    "localized_grid_texts_present": true
+  }
+}

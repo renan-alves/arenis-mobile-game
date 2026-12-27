@@ -41,6 +41,13 @@ func _run() -> void:
 	check(mascot.body.resource_path.ends_with("body-dark.svg"), "Dark body loads")
 	check(Identity.make_theme().get_color("font_color", "Button") == Identity.colors().text, "Light button text contrast token")
 	check(Identity.make_theme(true).get_color("font_color", "Label") == Identity.colors(true).text, "Dark label contrast token")
+	for dark in [false,true]:
+		var theme := Identity.make_theme(dark)
+		for state in ["normal","hover","pressed","disabled","focus"]:
+			var original := theme.get_stylebox(state,"Button")
+			for control in ["IconButton","ActionButton","CheckButton","OptionButton"]:
+				var style = theme.get_stylebox(state,control)
+				check(style.bg_color==original.bg_color and style.border_color==original.border_color,"Derived controls retain the semantic palette after resource duplication")
 	mascot.queue_free()
 	var scene = load("res://scenes/main.tscn").instantiate()
 	scene.level_pack_path = "res://data/prototype_levels.json"

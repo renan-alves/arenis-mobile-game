@@ -1,9 +1,9 @@
 extends RefCounted
 const Store = preload("res://scripts/config_store.gd")
-const AD_POLICY_VERSION := 2
+const AD_POLICY_VERSION := 3
 const INTRO_LEVELS := 10
-const COMPLETIONS_PER_AD := 5
-const COOLDOWN_SECONDS := 300
+const COMPLETIONS_PER_AD := 4
+const COOLDOWN_SECONDS := 180
 var path: String
 var completions := 0
 var cloud_enabled := false
@@ -21,7 +21,7 @@ func _init(file_path := "user://services.cfg", clock := Callable()) -> void:
 		var policy: Variant = config.get_value("ads", "policy_version", 0)
 		var number: Variant = config.get_value("ads", "completions", 0)
 		var anchor: Variant = config.get_value("ads", "cooldown_started_unix", -1)
-		if policy is int and policy == AD_POLICY_VERSION and number is int and number >= 0 and anchor is int and anchor >= 0:
+		if policy is int and policy in [2, AD_POLICY_VERSION] and number is int and number >= 0 and anchor is int and anchor >= 0:
 			completions = mini(number, COMPLETIONS_PER_AD)
 			cooldown_started_unix = anchor
 			return

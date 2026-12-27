@@ -1,5 +1,12 @@
 extends RefCounted
 ## Approved outline/pastel direction. Theme selection/persistence belongs to the UI phase.
+const Outline = preload("res://scripts/outline_style.gd")
+const STROKE := 2.0
+const CONTOUR_GAP := 8.0
+const ICON_SIZE := 48
+const ICON_BUTTON_SIZE := 64
+const ACTION_ICON_SIZE := 40
+const BADGE_SIZE := 24
 const SAND := {"coral": Color("ebc4bc"), "aqua": Color("bbdadd"), "gold": Color("e8d9b1"), "lilac": Color("d9d0e9"),
 	"sky": Color("a2c7e7"), "sage": Color("9dbda3"), "rose": Color("d9a5c0"),
 	"peach": Color("efcba4"), "indigo": Color("aaa9d9"), "mint": Color("c5dfbe")}
@@ -39,11 +46,12 @@ static func make_theme(dark := false) -> Theme:
 	theme.default_font_size = 20
 	theme.set_color("font_color", "Label", palette.text)
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-		var box := StyleBoxFlat.new()
+		var box := Outline.new()
 		box.bg_color = palette.accent if state in ["hover", "pressed", "hover_pressed"] else palette.surface
 		box.border_color = palette.control
-		box.set_border_width_all(1)
-		box.set_corner_radius_all(14)
+		box.stroke_width = STROKE
+		box.corner_cut = 10.0
+		box.opening = CONTOUR_GAP
 		box.content_margin_left = 14
 		box.content_margin_right = 14
 		box.content_margin_top = 12
@@ -51,7 +59,8 @@ static func make_theme(dark := false) -> Theme:
 		if state == "focus":
 			box.bg_color = Color.TRANSPARENT
 			box.border_color = palette.text
-			box.set_border_width_all(2)
+			box.stroke_width = 3.0
+			box.opening = 0.0
 		elif state == "disabled":
 			box.bg_color = palette.background
 			box.border_color = palette.border
@@ -66,7 +75,7 @@ static func make_theme(dark := false) -> Theme:
 		theme.set_color("icon_" + state + "_color", "Button", color)
 		theme.set_color("icon_" + state + "_color", "CheckButton", color)
 		theme.set_color("icon_" + state + "_color", "OptionButton", color)
-	var popup := StyleBoxFlat.new()
+	var popup := Outline.new()
 	popup.bg_color = palette.surface
 	popup.border_color = palette.control
 	popup.set_border_width_all(1)
@@ -77,7 +86,20 @@ static func make_theme(dark := false) -> Theme:
 	theme.set_stylebox("hover", "PopupMenu", popup_hover)
 	theme.set_color("font_color", "PopupMenu", palette.text)
 	theme.set_color("font_hover_color", "PopupMenu", palette.text)
-	theme.set_constant("icon_max_width", "Button", 22)
+	theme.set_constant("icon_max_width", "Button", ICON_SIZE)
+	theme.set_type_variation("IconButton", "Button")
+	theme.set_type_variation("ActionButton", "Button")
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		var icon_box = theme.get_stylebox(state, "Button").duplicate()
+		icon_box.content_margin_left = 8
+		icon_box.content_margin_right = 8
+		icon_box.content_margin_top = 8
+		icon_box.content_margin_bottom = 8
+		theme.set_stylebox(state, "IconButton", icon_box)
+		var action_box = theme.get_stylebox(state, "Button").duplicate()
+		action_box.content_margin_left = 64
+		action_box.content_margin_right = 64
+		theme.set_stylebox(state, "ActionButton", action_box)
 	theme.set_constant("h_separation", "Button", 10)
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color.TRANSPARENT

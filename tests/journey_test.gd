@@ -69,7 +69,7 @@ func _run() -> void:
 	app.preferences.basic_tutorial_seen=true;app.preferences.theme_mode="light";app.preferences.language_mode="pt_BR"
 	root.add_child(app);await process_frame;await process_frame
 	check(app.find_child("JourneyMap",true,false)!=null,"Home opens directly on the campaign map")
-	check(app.find_child("PlayCurrentLevel",true,false).text.contains("Nível 1"),"Primary action points at the next playable level")
+	check(app.find_child("JourneyMap",true,false).current_index==0,"Campaign opens at the next playable level")
 	check(app._is_unlocked(0) and not app._is_unlocked(1),"Campaign unlocks sequentially from level one")
 	app._show_settings();await process_frame;await process_frame
 	var scroll: ScrollContainer = app.overlay.find_child("ModalScroll",true,false)

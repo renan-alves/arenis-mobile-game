@@ -74,7 +74,10 @@ func pour(source: int, target: int, record_history := true) -> Dictionary:
 		actions.append(["pour", source, target])
 	var color: String = bottles[source].back().color
 	for _i in amount:
-		bottles[target].append(bottles[source].pop_back())
+		var moved: Dictionary = bottles[source].pop_back()
+		bottles[target].append(moved)
+		# Each transferred portion passes through the open mouth.
+		known[moved.id] = true
 	moves += 1
 	timer_started = true
 	# A single atomic move: transfer, reveal exposed runs, latch unlocks, evaluate victory.
@@ -177,11 +180,9 @@ func _reveal_tops() -> void:
 	for i in bottles.size():
 		if locks[i] or bottles[i].is_empty():
 			continue
-		var color: String = bottles[i].back().color
-		for j in range(bottles[i].size() - 1, -1, -1):
-			if bottles[i][j].color != color:
-				break
-			known[bottles[i][j].id] = true
+		# Only the exposed portion is discovered. A matching color deeper in
+		# the tube must not reveal a still-covered mystery portion.
+		known[bottles[i].back().id] = true
 
 func _unlock_completed() -> Array:
 	var unlocked: Array = []

@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-09",
+  "version": "0.6.6",
+  "version_code": 13,
+  "package": "com.frontmakers.arenis",
+  "change": "Removed level and status summary below the grid; cards fill the available area above the banner",
+  "single_tap_access_preserved": true,
+  "current_level_highlight_preserved": true,
+  "banner_preserved": true,
+  "validation": {
+    "checks": 3901,
+    "suites": 3,
+    "failures": 0,
+    "summaries": [
+      "LEVEL GRID: 605 checks, 0 failures",
+      "JOURNEY: 2708 checks, 0 failures",
+      "SCREEN AUDIT: 588 checks, 0 failures"
+    ],
+    "godot_import": "passed",
+    "rendered_previews": 6,
+    "visually_reviewed": [
+      "grid-light",
+      "grid-dark",
+      "short-safe-insets"
+    ]
+  },
+  "native": {
+    "installed": true,
+    "version": "0.6.6",
+    "version_code": 13,
+    "model": "SM-S918B",
+    "install_result": "Success",
+    "install_mode": "adb install -r; no data clearing",
+    "launch_result": "Status: ok",
+    "level_and_status_footer_absent_in_screenshot": true,
+    "bottom_button_absent": true,
+    "banner_visible": true
+  },
+  "captures": "docs/relatorios/imagens/grade-0.6.6",
+  "apk": {
+    "path": "build/android/arenis-0.6.6-debug.apk",
+    "bytes": 254498258,
+    "sha256": "17ba48e26e3622b9bbecd3bea15a300b7312ed675467de4d2c7ef4479b23a0c7",
+    "signature_verified": true,
+    "levels": 150,
+    "languages": 3,
+    "arm64_present": true,
+    "sample_ads": true
+  }
+}

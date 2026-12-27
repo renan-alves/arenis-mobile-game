@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-09",
+  "version": "0.6.7",
+  "version_code": 14,
+  "package": "com.frontmakers.arenis",
+  "change": "Translucent level-card backgrounds and stronger desert dunes on the journey screen",
+  "cards": {
+    "background_opacity": 0.8,
+    "current_hover_pressed_opacity": 0.9,
+    "text_stars_locks_borders_opaque": true
+  },
+  "desert": {
+    "journey_light_colors": [
+      "AC956F",
+      "C2A981",
+      "DCC39C"
+    ],
+    "journey_dark_colors": [
+      "344C56",
+      "3E5B61",
+      "527266"
+    ],
+    "sky_unchanged": true,
+    "in_level_subdued_background_preserved": true
+  },
+  "validation": {
+    "checks": 1230,
+    "suites": 3,
+    "failures": 0,
+    "summaries": [
+      "LEVEL GRID: 605 checks, 0 failures",
+      "SCREEN AUDIT: 588 checks, 0 failures",
+      "PALETTE: 37 checks, 0 failures"
+    ],
+    "godot_import": "passed",
+    "rendered_previews": 6,
+    "visually_reviewed": [
+      "grid-light",
+      "grid-dark",
+      "short-safe-insets"
+    ]
+  },
+  "native": {
+    "installed": true,
+    "version": "0.6.7",
+    "version_code": 14,
+    "model": "SM-S918B",
+    "install_result": "Success",
+    "install_mode": "adb install -r; no data clearing",
+    "launch_result": "Status: ok",
+    "themes_visually_reviewed": [
+      "dark",
+      "light"
+    ],
+    "original_theme_restored": "dark",
+    "translucent_backgrounds_and_dunes_confirmed_in_screenshots": true,
+    "banner_visible": true
+  },
+  "captures": "docs/relatorios/imagens/cenario-0.6.7",
+  "apk": {
+    "path": "build/android/arenis-0.6.7-debug.apk",
+    "bytes": 254638698,
+    "sha256": "c42db8e8812d1e31cebf0eef12055fd3743e8e2afd8de7f13f7432150e9242dd",
+    "signature_verified": true,
+    "levels": 150,
+    "languages": 3,
+    "arm64_present": true,
+    "sample_ads": true
+  }
+}

@@ -1,6 +1,7 @@
 package com.arenis.services;
 
 import android.app.Activity;
+import android.graphics.drawable.ColorDrawable;
 import android.content.pm.ApplicationInfo;
 import android.os.Build;
 import android.util.Log;
@@ -9,6 +10,10 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewTreeObserver;
+import android.os.SystemClock;
+import android.view.WindowInsetsController;
+import android.content.res.Configuration;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import androidx.annotation.NonNull;
@@ -32,6 +37,7 @@ import java.util.Set;
 /** Thin SDK bridge. Game rules, scoring, cadence and merges stay in GDScript. */
 public final class ArenisAndroid extends GodotPlugin {
     private FrameLayout overlay;
+    private boolean startupFrameReady;
     private AdView banner;
     private ConsentInformation consent;
     private InterstitialAd interstitial;
@@ -44,9 +50,11 @@ public final class ArenisAndroid extends GodotPlugin {
     private volatile String cloudDiagnostic = "";
     private Snapshot openSnapshot, conflictingSnapshot;
     private String conflictId;
-    private int bottomInset;
+    private volatile int bottomInset, bannerWidthPx, bannerHeightPx;
+    private volatile Boolean darkSystemBars;
+    private AdSize reservedBannerSize;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private static final String SAVE_NAME = "arenis_journey_v1";
+    private static final String SAVE_NAME = "arenis_journey_v2";
     private static final int MAX_BYTES = 1048576;
 
     public ArenisAndroid(Godot godot) { super(godot); }
@@ -62,13 +70,71 @@ public final class ArenisAndroid extends GodotPlugin {
         return signals;
     }
     @Override public View onMainCreate(Activity activity) {
+        activity.getWindow().setBackgroundDrawable(new ColorDrawable(activity.getColor(R.color.arenis_startup_background)));
+        // Keep Android's starting window until Godot has rendered the themed
+        // dunes. Otherwise its fixed boot clear color can flash for a frame.
+        View content = activity.findViewById(android.R.id.content);
+        long deadline = SystemClock.uptimeMillis() + 3000;
+        content.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                if (!startupFrameReady && SystemClock.uptimeMillis() < deadline) return false;
+                content.getViewTreeObserver().removeOnPreDrawListener(this);
+                return true;
+            }
+        });
         overlay = new FrameLayout(activity);
         overlay.setClickable(false);
+        updateBannerReservation(activity.getResources().getDisplayMetrics().widthPixels);
+        overlay.getViewTreeObserver().addOnWindowFocusChangeListener(focused -> {
+            if (focused) overlay.post(this::applySystemBarTheme);
+        });
         overlay.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> measure());
         overlay.setOnApplyWindowInsetsListener((v, insets) -> { overlay.post(this::measure); return insets; });
         return overlay;
     }
     @Override public boolean shouldBeOnTop() { return true; }
+
+    @UsedByGodot public void startup_frame_ready() {
+        runOnUiThread(() -> {
+            startupFrameReady = true;
+            applySystemBarTheme();
+            Activity activity = getActivity();
+            if (activity != null) activity.findViewById(android.R.id.content).invalidate();
+        });
+    }
+
+    @UsedByGodot public int get_banner_width_px() { return bannerWidthPx; }
+    @UsedByGodot public int get_banner_height_px() { return bannerHeightPx + bottomInset; }
+    @UsedByGodot public void set_system_bar_theme(boolean dark) {
+        darkSystemBars = dark;
+        runOnUiThread(this::applySystemBarTheme);
+    }
+    private void applySystemBarTheme() {
+        Activity activity = getActivity();
+        if (activity == null) return;
+        boolean dark = darkSystemBars != null ? darkSystemBars :
+            (activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController controller = activity.getWindow().getInsetsController();
+            if (controller == null) return;
+            int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            controller.setSystemBarsAppearance(dark ? 0 : mask, mask);
+        } else {
+            View decor = activity.getWindow().getDecorView();
+            int mask = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= 26) mask |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            int flags = decor.getSystemUiVisibility();
+            decor.setSystemUiVisibility(dark ? flags & ~mask : flags | mask);
+        }
+    }
+    private void updateBannerReservation(int widthPx) {
+        if (widthPx <= 0 || (reservedBannerSize != null && bannerWidthPx == widthPx)) return;
+        Activity activity = getActivity();
+        int widthDp = Math.max(1, (int)(widthPx / activity.getResources().getDisplayMetrics().density));
+        reservedBannerSize = AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, widthDp);
+        bannerWidthPx = widthPx;
+        bannerHeightPx = reservedBannerSize.getHeightInPixels(activity);
+    }
 
     @UsedByGodot public boolean is_cloud_configured() { return BuildConfig.GAMES_CONFIGURED; }
     @UsedByGodot public void initialize_services() {
@@ -107,10 +173,10 @@ public final class ArenisAndroid extends GodotPlugin {
     private void loadBanner() {
         if (disposed || banner != null || overlay == null || overlay.getWidth() <= 0 || !consent.canRequestAds() || System.currentTimeMillis() < bannerRetryAt) return;
         Activity activity = getActivity();
-        int widthDp = Math.max(1, (int)(overlay.getWidth() / activity.getResources().getDisplayMetrics().density));
+        updateBannerReservation(overlay.getWidth());
         banner = new AdView(activity);
         banner.setAdUnitId(BuildConfig.BANNER_ID);
-        banner.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, widthDp));
+        banner.setAdSize(reservedBannerSize);
         banner.setVisibility(View.INVISIBLE);
         banner.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> measure());
         FrameLayout.LayoutParams layout = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
@@ -143,14 +209,14 @@ public final class ArenisAndroid extends GodotPlugin {
             top = Math.max(0, systemTop - location[1]);
             bottomInset = Math.max(0, location[1] + overlay.getHeight() - (decor.getHeight() - systemBottom));
         }
-        int adHeight = 0;
+        // Reserve the same SDK size before loading, while invisible and after failure.
+        updateBannerReservation(overlay.getWidth());
         if (banner != null) {
             FrameLayout.LayoutParams layout = (FrameLayout.LayoutParams)banner.getLayoutParams();
             if (layout.bottomMargin != bottomInset) { layout.bottomMargin = bottomInset; banner.setLayoutParams(layout); }
-            if (banner.getVisibility() == View.VISIBLE) adHeight = Math.max(banner.getHeight(), banner.getAdSize().getHeightInPixels(getActivity()));
         }
         emitSignal("safe_area", overlay.getWidth(), top);
-        emitSignal("banner_size", overlay.getWidth(), adHeight + bottomInset);
+        emitSignal("banner_size", bannerWidthPx, bannerHeightPx + bottomInset);
         if (adsInitialized && banner == null && consent.canRequestAds() && System.currentTimeMillis() >= bannerRetryAt) {
             // Creation is posted to avoid mutating the view tree during layout.
             overlay.post(this::loadBanner);
@@ -311,7 +377,7 @@ public final class ArenisAndroid extends GodotPlugin {
         openSnapshot = null; conflictingSnapshot = null; conflictId = null;
     }
     @Override public void onMainPause() { if (banner != null) banner.pause(); }
-    @Override public void onMainResume() { if (banner != null) banner.resume(); if (overlay != null) overlay.post(this::measure); }
+    @Override public void onMainResume() { if (banner != null) banner.resume(); if (overlay != null) overlay.post(() -> { measure(); applySystemBarTheme(); }); }
     @Override public void onMainDestroy() {
         disposed = true;
         ++adRequest; ++cloudRequest; ++gamesRequest; handler.removeCallbacksAndMessages(null); closeSnapshots();

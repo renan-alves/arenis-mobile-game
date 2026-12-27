@@ -1,0 +1,34 @@
+{
+  "version": "0.6.12",
+  "code": 19,
+  "palette_tokens_unchanged": true,
+  "palette_fragment_sha256": "e195b4dc2fc67df043e49ecb9f3298e89d16d981f3a585fcc24adce379c42726",
+  "validation": {
+    "suites": 25,
+    "checks": 8392,
+    "failures": 0,
+    "cli_scenarios": 6
+  },
+  "viewports": [
+    "540x960",
+    "540x800"
+  ],
+  "locales": [
+    "pt_BR",
+    "en",
+    "es_419"
+  ],
+  "physical_device_validated": false,
+  "ad_policy": {
+    "eligible_completions": 4,
+    "cooldown_seconds": 180,
+    "exempt_levels": 10,
+    "banner_always": true
+  },
+  "native_symbols_zip_bytes": 645187089,
+  "native_symbols_match_count": 6,
+  "save_generation": 2,
+  "rules_version": 3,
+  "campaign_changed": false,
+  "public_store_upload_performed": false
+}

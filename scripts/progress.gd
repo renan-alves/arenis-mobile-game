@@ -3,7 +3,10 @@ const Rules = preload("res://scripts/rules.gd")
 const Solver = preload("res://scripts/solver.gd")
 const Store = preload("res://scripts/config_store.gd")
 const Cloud = preload("res://scripts/cloud_records.gd")
-const DEFAULT_PATH := "user://journey_progress.cfg"
+const GENERATION := 2
+const SAVE_FILENAME := "journey_progress_v2.cfg"
+const DEFAULT_PATH := "user://" + SAVE_FILENAME
+const LEGACY_FILENAMES := ["journey_progress.cfg", "progress.cfg"]
 var path: String
 var records: Dictionary = {}
 var archived_records: Dictionary = {}
@@ -13,7 +16,7 @@ var recovered := false
 
 func _init(file_path := DEFAULT_PATH) -> void:
 	path = file_path
-	var loaded := Store.read(path)
+	var loaded := _prepare_generation() if path.get_file() == SAVE_FILENAME else Store.read(path)
 	if loaded.error != OK:
 		return
 	var config: ConfigFile = loaded.config
@@ -32,6 +35,29 @@ func _init(file_path := DEFAULT_PATH) -> void:
 		if value is Dictionary and value.get("sequence") is int and value.sequence >= 0 and value.get("level_id") is String and value.get("actions") is Array:
 			attempts[difficulty] = value
 			sequence = maxi(sequence, int(value.get("sequence", 0)))
+
+func _prepare_generation() -> Dictionary:
+	var loaded := Store.read(path)
+	if loaded.error == OK and loaded.config.get_value("meta", "progress_generation", 0) == GENERATION:
+		return loaded
+	var backup := ConfigFile.new()
+	if backup.load(path + ".bak") == OK and backup.get_value("meta", "progress_generation", 0) == GENERATION:
+		return {"config": backup, "error": OK, "recovered": true}
+	# Persist the empty generation before removing old files. Its primary or
+	# backup prevents another reset on every subsequent launch.
+	var fresh := ConfigFile.new()
+	fresh.set_value("meta", "schema_version", 2)
+	fresh.set_value("meta", "progress_generation", GENERATION)
+	var error := Store.write(path, fresh)
+	if error != OK:
+		push_warning("Não foi possível iniciar o novo salvamento de progresso.")
+		return {"config": fresh, "error": error, "recovered": false}
+	for filename in LEGACY_FILENAMES:
+		for suffix in ["", ".bak", ".tmp"]:
+			var legacy := path.get_base_dir().path_join(filename + suffix)
+			if FileAccess.file_exists(legacy) and DirAccess.remove_absolute(ProjectSettings.globalize_path(legacy)) != OK:
+				push_warning("Não foi possível remover um salvamento antigo; ele não será importado.")
+	return {"config": fresh, "error": OK, "recovered": false}
 
 func record(level: Dictionary) -> Dictionary:
 	var value: Dictionary = records.get(level.id, {})
@@ -107,6 +133,7 @@ func latest_attempt(levels: Array, difficulty := "") -> int:
 func _commit(scores: Dictionary, archives: Dictionary, pending: Dictionary) -> Error:
 	var config := ConfigFile.new()
 	config.set_value("meta", "schema_version", 2)
+	config.set_value("meta", "progress_generation", GENERATION)
 	for id in scores:
 		config.set_value("levels", id, scores[id])
 	for id in archives:

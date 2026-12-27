@@ -14,21 +14,29 @@ func set_dark_mode(dark: bool) -> void:
 		color = Identity.sand_color(color_id, dark)
 	queue_redraw()
 
+const EMISSION_END := 0.72
+const FLIGHT_TIME := 0.20
+
+static func emitted_fraction(at: float) -> float:
+	return smoothstep(0.0, EMISSION_END, at)
+
+static func arrived_fraction(at: float) -> float:
+	return emitted_fraction(at - FLIGHT_TIME)
+
 func point_at(t: float) -> Vector2:
-	# The source tube moves beside the destination before the sand starts falling.
-	return source.lerp(target, t) + Vector2(0, -sin(t * PI) * 22)
+	return Vector2(lerpf(source.x, target.x, t), lerpf(source.y, target.y, t * t))
 
 func _draw() -> void:
-	if not visible:
+	if not visible or progress <= 0:
 		return
-	for i in 90:
-		var emitted_at := float(i) / 89.0 * 0.78
-		var t := clampf((progress - emitted_at) / 0.22, 0, 1)
-		if t <= 0 or t >= 1:
+	for i in 180:
+		var quantile := (i + 0.5) / 180.0
+		var inverse_smoothstep := 0.5 - sin(asin(1.0 - 2.0 * quantile) / 3.0)
+		var emitted_at := inverse_smoothstep * EMISSION_END
+		var t := (progress - emitted_at) / FLIGHT_TIME
+		if t < 0 or t > 1:
 			continue
-		var point := point_at(t) + Vector2(sin(i * 2.4) * 2.5, cos(i * 1.7) * 1.5)
-		var grain_color := color
-		grain_color.a *= smoothstep(0.0, 0.08, t) * (1 - smoothstep(0.9, 1.0, t))
-		var outline := Color("e3ece5" if dark_mode else "354e50", grain_color.a * (0.16 if dark_mode else 0.32))
-		draw_circle(point, 2.9, outline)
-		draw_circle(point, 2.1, grain_color)
+		# Grains start at the lip and remain opaque until reaching the sand.
+		var spread := sin(t * PI)
+		var point := point_at(t) + Vector2(sin(i * 2.4) * 1.7, cos(i * 1.7) * .7) * spread
+		draw_circle(point, 1.65, color)

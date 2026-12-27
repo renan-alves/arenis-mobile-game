@@ -1,0 +1,41 @@
+{
+  "artifact": "build/android/arenis-0.6.11-release.aab",
+  "package": "com.frontmakers.arenis",
+  "version": "0.6.11",
+  "code": "18",
+  "debuggable": "false",
+  "min_sdk": "24",
+  "target_sdk": "36",
+  "test_ads": true,
+  "bytes": 82748142,
+  "sha256": "3d5ad058ce881718766e05d641e27a876237711441bef9d2053ab181b37a3394",
+  "levels": 150,
+  "locales": 3,
+  "private_assets_absent": true,
+  "elf_16kb_alignment": [
+    {
+      "library": "base/lib/arm64-v8a/libc++_shared.so",
+      "minimum_load_alignment": 16384
+    },
+    {
+      "library": "base/lib/arm64-v8a/libgodot_android.so",
+      "minimum_load_alignment": 16384
+    },
+    {
+      "library": "base/lib/x86_64/libc++_shared.so",
+      "minimum_load_alignment": 16384
+    },
+    {
+      "library": "base/lib/x86_64/libgodot_android.so",
+      "minimum_load_alignment": 16384
+    }
+  ],
+  "signature_verified": true,
+  "bundletool_validated": true,
+  "bundletool_version": "1.18.3",
+  "bundle_page_alignment": "PAGE_ALIGNMENT_16K",
+  "upload_alias": "arenis-upload",
+  "key_created": true,
+  "password_protection": "Windows DPAPI, current user",
+  "public_upload_performed": false
+}

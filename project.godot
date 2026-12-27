@@ -14,8 +14,11 @@ config/name="Arenis: Sand Sort Challenge"
 config/icon="res://assets/branding/app-icon.svg"
 run/main_scene="res://scenes/main.tscn"
 config/auto_accept_quit=false
-config/version="0.6.1"
+config/version="0.6.12"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/show_image=false
+boot_splash/minimum_display_time=0
+boot_splash/bg_color=Color(0.960784, 0.941176, 0.901961, 1)
 
 [display]
 

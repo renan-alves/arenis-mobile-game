@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-09",
+  "version": "0.6.3",
+  "version_code": 10,
+  "package": "com.frontmakers.arenis",
+  "change": "Removed decorative sun from desert background in both themes",
+  "validation": {
+    "godot_import": "passed",
+    "rendered_previews": 6,
+    "light_and_dark_visually_reviewed": true,
+    "new_unit_tests": 0,
+    "full_suite_rerun": false
+  },
+  "toolchain": {
+    "platform": "36 revision 2",
+    "build_tools": "36.1.0",
+    "missing_files_restored_from_official_archives": true,
+    "archive_checksums_verified": true
+  },
+  "apk": {
+    "path": "build/android/arenis-0.6.3-debug.apk",
+    "bytes": 253831893,
+    "sha256": "4bdeb442450362ac0468591352aa4fea263324aca2a38f50aa78de303edb5efc",
+    "signature_verified": true,
+    "levels": 150,
+    "languages": 3,
+    "arm64_present": true,
+    "sample_ads": true
+  },
+  "native": {
+    "installed": true,
+    "status": "Success",
+    "model": "SM-S918B",
+    "version": "0.6.3",
+    "version_code": 10,
+    "install_mode": "adb install -r; no data clearing",
+    "sun_absence_confirmed_on_device_screenshot": true
+  }
+}

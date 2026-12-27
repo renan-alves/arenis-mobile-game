@@ -63,4 +63,26 @@ Regras/schema 3, catálogo linear journey e IDs level-NNN substituem as dificuld
 
 `Rules` mantém elapsed_seconds, timer_started e failed_reason. A cena avança tempo somente em jogo ativo, fora de animações, overlays e segundo plano. A primeira atualização após retomar é descartada para evitar cobrar um intervalo suspenso. A tentativa inclui tempo, além do diário; checkpoints de fases cronometradas ocorrem a cada segundo e nas ações/pausas.
 
-O arquivo local é journey_progress.cfg e o snapshot nativo arenis_journey_v1, com documento de nuvem schema 2. Essa separação é o reset da beta explicitamente autorizado; nenhuma migração dos resultados antigos é tentada. Preferências e estado de serviços continuam separados. As testemunhas de soluções são apenas entradas de ferramentas offline e não são usadas para dar dicas no produto.
+O arquivo local atual é journey_progress_v2.cfg, com meta/progress_generation=2, e o snapshot nativo é arenis_journey_v2, com documento de nuvem schema 3. A geração 2 implementa o reset único autorizado na 0.6.8. Na primeira abertura, grava-se um salvamento vazio com marcador antes de remover os arquivos antigos progress.cfg e journey_progress.cfg (inclusive .bak e .tmp). A presença do marcador no arquivo principal ou no backup conserva o progresso novo em todas as aberturas seguintes. Documentos remotos schema 2 são rejeitados e o slot anterior permanece isolado; não é feita exclusão administrativa de todas as contas do Play Games. Preferências e estado de serviços continuam separados e preservados. As testemunhas de soluções são apenas entradas de ferramentas offline e não são usadas para dar dicas no produto.
+
+## Entrega da abertura — 0.6.9
+
+`scripts/startup_splash.gd` cobre a montagem inicial da interface Android usando o mesmo `Desert` e `Mascot` da jornada. O conteúdo é carregado em uma etapa adiada; `_fade_in` mantém a interface invisível enquanto `startup_blocking` está ativo. O sinal `mascot_hidden` só ocorre depois de o tween atingir opacidade zero. Ele inicia a revelação da interface, preservando o `Desert` inferior, e libera a camada de cobertura. `startup_finished` acompanha o fim real do tween de entrada.
+
+O plugin nativo segura o primeiro desenho da janela até receber `startup_frame_ready`, enviado após `RenderingServer.frame_post_draw`. Assim, o Android entrega a abertura nativa a um quadro temático já renderizado, sem expor a cor fixa do boot do motor. Há liberação de segurança após três segundos para evitar uma espera nativa indefinida. Os arquivos de tema e o ícone nativos são configurados por recursos do plugin e presets; não dependem de alterações manuais no template Android gerado.
+
+A abertura é ativada por padrão somente no Android e uma vez por instância da cena principal. Testes podem ativá-la explicitamente. Não altera fases, geração de salvamento, preferências ou snapshot remoto.
+
+## Reserva do banner e tema nativo — 0.6.10
+
+O plugin calcula `reservedBannerSize` antes da requisição de anúncio e usa esse mesmo objeto no `AdView`. `get_banner_width_px` e `get_banner_height_px` fornecem a reserva inicial à camada Godot antes de montar a interface; eventos posteriores atualizam mudanças reais de dimensões/recuos. Falha, visibilidade e carregamento não alteram a altura reservada. Medidas nulas ou repetidas não provocam novo ajuste do layout.
+
+`AndroidServices.set_dark_mode` encaminha a preferência efetiva para a janela Android. O plugin aplica a aparência das barras por `WindowInsetsController` nas APIs recentes e por flags equivalentes nas anteriores, reaplicando após retomada/foco sem alterar o tema global do dispositivo.
+
+## Contornos e fluxo — 0.6.12
+
+`Outline` estende StyleBox e compartilha a geometria dos controles. Seus campos exportados preservam os tokens ao duplicar estilos para ícones e ações. `ContourIllustration` compõe vinhetas usando somente as paletas de Identity. `Desert` usa planos chapados e mantém o mesmo desenho na abertura e na jornada.
+
+`Stream.emitted_fraction` e `arrived_fraction` sincronizam o esvaziamento e o preenchimento, com tempo de voo explícito. A área móvel de Bottle é recortada por planos de gravidade, preservando volume e superfície horizontal. A origem só revela durante o despejo as porções que alcançam o topo; o destino já recebeu essas porções pela boca. A lógica continua atômica antes da animação e o resultado espera o fim visual.
+
+`Rules._reveal_tops` registra apenas a porção efetivamente exposta de cada tubo destrancado. Porções transferidas tornam-se conhecidas por terem passado pela boca. Descobertas continuam após desfazer e são reconstruídas pelo diário da tentativa. Catálogo, provas de mínimos, geração de progresso e snapshot remoto permanecem os mesmos.

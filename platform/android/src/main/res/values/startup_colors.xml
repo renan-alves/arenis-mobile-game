@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="arenis_startup_background">#f5f0e6</color>
+    <color name="arenis_startup_mascot_fill">#DCEAE1</color>
+    <color name="arenis_startup_mascot_ink">#354E50</color>
+</resources>

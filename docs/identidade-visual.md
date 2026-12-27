@@ -1,4 +1,4 @@
-# Arenis — Identidade visual 1.0
+# Arenis — Identidade visual 1.1
 
 Silhueta A escolhida pelo usuário em 12/11/2026. Direção: outline, tons pastéis, composição clean. Os arquivos de produção ficam em `assets/`; os estudos em `design/concepts/v1` são histórico de exploração.
 
@@ -111,3 +111,35 @@ Os identificadores e famílias de cor continuam iguais; o modo escuro recebe ton
 | Menta | `#C5DFBE` | `#8AA77E` |
 
 A paleta é compartilhada por areia, corrente, cadeados e demonstrações. Trocar o tema durante o despejo ou o desfazer atualiza a corrente também. Símbolos de acessibilidade usam tinta adequada a cada paleta, com contraste conferido; camadas ocultas continuam neutras e sem símbolos.
+
+## Cenário da jornada — 0.6.7
+
+Os cartões de níveis usam 80% de opacidade somente no preenchimento. A fase atual e os estados hover/pressionado usam 90% para conservar o destaque. Números, estrelas, cadeados e bordas continuam opacos; a transparência não é aplicada ao controle inteiro.
+
+Dunas da jornada: areia `#AC956F`, `#C2A981`, `#DCC39C` no claro; azul e verde `#344C56`, `#3E5B61`, `#527266` no escuro. As camadas recebem mais definição, com o céu suave. O fundo durante as fases mantém a apresentação atenuada.
+
+## Abertura — 0.6.9
+
+O mesmo renderizador vetorial de dunas da jornada aparece na abertura, com a paleta do tema escolhido. O mascote aprovado fica centralizado em uma área de 224 × 224 unidades lógicas. A cena aguarda o conteúdo e pelo menos 350 ms de apresentação; o mascote perde opacidade em 350 ms com curva seno suave. Quando sua opacidade chega exatamente a zero, grade e controles começam um fade de entrada de 280 ms. As dunas não participam dos fades e não há tela vazia entre as etapas.
+
+A abertura nativa do Android usa uma adaptação vetorial transparente do mascote, com cores de dia/noite. A cena personalizada passa a usar a preferência local do jogo assim que o Godot desenha o primeiro quadro. O ícone padrão e a imagem de inicialização do Godot foram desativados.
+
+## Escala dos controles e contraste do sistema — 0.6.10
+
+Ícones interativos: 48 unidades em alvo de 64 × 64, alinhados ao centro visível do mascote no cabeçalho. Ações com texto: ícones de 40 unidades, 12 unidades da borda esquerda e margens de texto simétricas de 64 unidades. Cadeados: 24 unidades; estrelas dos cartões: fonte 18. Os SVGs de ícones usam resolução de origem de 48 × 48 sem alterar o viewBox ou o desenho. Alternâncias mantêm largura de 56 unidades.
+
+A reserva do banner usa a altura adaptativa fornecida pelo SDK e o recuo inferior do Android desde a montagem da grade. Ela permanece durante carregamento e indisponibilidade. No tema claro, ícones das barras de status/navegação ficam escuros; no escuro, ficam claros, inclusive com preferência manual diferente do tema do Android.
+
+## Evolução geométrica — 0.6.12
+
+A referência artística orienta ritmo, composição e simplicidade. Todas as declarações das paletas em `Identity`, incluindo famílias de areia e cores de símbolos, permanecem idênticas. As cores próprias das dunas também foram mantidas. Não foram introduzidas as cores da ilustração de referência.
+
+`scripts/outline_style.gd` é o contorno compartilhado por botões, seletores, toggles e cartões da jornada: traço 2, canto chanfrado de 10–12 unidades e uma abertura de 8 no topo. O foco de teclado é fechado, de espessura 3 e tinta de texto. As propriedades são exportadas para manter cores e geometria ao duplicar recursos do tema. Áreas de toque e alinhamento dos textos permanecem independentes do desenho.
+
+As dunas usam dois planos de céu chapados, três camadas de areia e linhas com uma interrupção deliberada. A versão atenuada permanece atrás dos tubos. O mesmo desenho é compartilhado pela abertura e pela jornada. Não há cenário arquitetônico copiado da referência.
+
+`scripts/contour_illustration.gd` oferece vinhetas vetoriais compactas para ajuda e nova tentativa: recipientes abertos e um pequeno pedestal isométrico com uma semente suspensa. Consomem apenas tokens existentes e não capturam interação. O treino mantém a demonstração interativa, e a vitória mantém o mascote animado.
+
+Os tubos usam contorno 2, sem sombra e com apenas uma indicação discreta de vidro; a boca tem uma abertura intencional. A silhueta e os olhos do mascote foram preservados. Ícones mantêm a grade e a espessura anteriores, com abertura selecionada no símbolo de ajuda.
+
+Areia misteriosa usa o token `hidden`, um padrão diagonal leve e interrogação, independentemente da opção de símbolos de cor. A revelação cruza os preenchimentos em 280 ms. A transmissão liga a borda inferior da boca à superfície do destino, com saída e chegada defasadas pelo voo dos grãos. A porção móvel mantém superfície horizontal sob inclinação; a jogada e o resultado esperam a chegada e o assentamento.

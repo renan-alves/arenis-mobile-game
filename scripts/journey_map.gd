@@ -1,85 +1,164 @@
-extends Control
-## A single progression path. Scrolling is intentional only on this long map.
+extends VBoxContainer
+## Fifteen-level pages are a visual grouping of the single sequential campaign.
 signal level_selected(index: int)
+signal interacted
 const Identity = preload("res://scripts/identity.gd")
+const PAGE_SIZE := 15
+const COLUMNS := 3
+const ROWS := 5
+const GAP := 12.0
 var levels: Array = []
 var progress: RefCounted
 var dark_mode := false
 var current_index := 0
-var nodes: Array = []
-const STEP := 94.0
+var page_index := 0
+var nodes: Dictionary = {}
+var grid: Control
+var previous_button: Button
+var next_button: Button
+var range_label: Label
+
 func _ready() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	custom_minimum_size = Vector2(0, 80 + levels.size() * STEP)
-	mouse_filter = Control.MOUSE_FILTER_PASS
-	for i in levels.size():
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_theme_constant_override("separation", 12)
+	var pager := HBoxContainer.new()
+	pager.add_theme_constant_override("separation", 12)
+	add_child(pager)
+	previous_button = _page_button(pager, "‹", "Trecho anterior", -1)
+	range_label = Label.new()
+	range_label.name = "LevelRange"
+	range_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	range_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	range_label.add_theme_font_size_override("font_size", 18)
+	pager.add_child(range_label)
+	next_button = _page_button(pager, "›", "Próximo trecho", 1)
+	grid = Control.new()
+	grid.name = "LevelGrid"
+	grid.custom_minimum_size.y = 300
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_child(grid)
+	grid.resized.connect(_layout_nodes)
+	current_index = clampi(current_index, 0, maxi(0, levels.size()-1))
+	show_page(current_index / PAGE_SIZE)
+
+func _page_button(parent: Node, glyph: String, caption: String, direction: int) -> Button:
+	var button := Button.new()
+	button.name = "PreviousPage" if direction < 0 else "NextPage"
+	button.icon = load("res://assets/icons/back.svg" if direction < 0 else "res://assets/icons/forward.svg")
+	button.theme_type_variation = "IconButton"
+	button.expand_icon = true
+	button.custom_minimum_size = Vector2.ONE * Identity.ICON_BUTTON_SIZE
+	button.add_theme_font_size_override("font_size", 28)
+	button.tooltip_text = tr(caption)
+	button.accessibility_name = tr(caption)
+	button.pressed.connect(func():
+		interacted.emit()
+		show_page(page_index + direction))
+	parent.add_child(button)
+	return button
+
+func page_count() -> int:
+	return maxi(1, ceili(levels.size() / float(PAGE_SIZE)))
+
+func _is_unlocked(index: int) -> bool:
+	return index >= 0 and index < levels.size() and (index == 0 or not progress.record(levels[index-1]).is_empty() or not progress.record(levels[index]).is_empty())
+
+func show_page(index: int) -> void:
+	page_index = clampi(index, 0, page_count()-1)
+	var first := page_index * PAGE_SIZE
+	var end := mini(first + PAGE_SIZE, levels.size())
+	for child in grid.get_children():
+		grid.remove_child(child)
+		child.queue_free()
+	nodes.clear()
+	range_label.text = tr("Níveis %d–%d") % [first+1, end]
+	previous_button.disabled = page_index == 0
+	next_button.disabled = page_index == page_count()-1
+	for i in range(first, end):
 		var record: Dictionary = progress.record(levels[i])
-		var unlocked: bool = i == 0 or not progress.record(levels[i-1]).is_empty() or not record.is_empty()
 		var button := Button.new()
 		button.name = "Level%d" % (i+1)
 		button.text = str(i+1)
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.disabled = not unlocked
+		button.disabled = not _is_unlocked(i)
 		button.tooltip_text = tr("Nível %d") % (i+1)
-		button.accessibility_name = button.tooltip_text + (" · " + tr("Bloqueado") if not unlocked else "")
-		button.add_theme_font_size_override("font_size", 21)
-		_style_node(button, i)
-		button.pressed.connect(func(): level_selected.emit(i))
-		add_child(button)
-		if not unlocked:
+		var stars := clampi(int(record.get("stars", 0)), 0, 3)
+		button.accessibility_name = button.tooltip_text + (" · " + tr("Bloqueado") if button.disabled else " · " + tr("%d de 3 estrelas") % stars if stars > 0 else "")
+		button.add_theme_font_size_override("font_size", 22)
+		button.pressed.connect(_open_level.bind(i))
+		grid.add_child(button)
+		var label := Label.new()
+		label.name = "Stars"
+		label.text = "★".repeat(stars) + "☆".repeat(3-stars) if stars > 0 else ""
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 18)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(label)
+		label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		label.offset_top = -23
+		label.offset_bottom = -3
+		if button.disabled:
 			var lock := TextureRect.new()
 			lock.name = "LockBadge"
 			lock.texture = load("res://assets/icons/lock.svg")
 			lock.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			lock.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			lock.position = Vector2(45,47)
-			lock.size = Vector2(16,16)
-			lock.modulate = Identity.colors(dark_mode).muted
 			lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			button.add_child(lock)
-		var label := Label.new()
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size", 12)
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var stars := int(record.get("stars",0))
-		label.text = "★".repeat(stars) + "☆".repeat(3-stars) if stars > 0 else tr("Tempo") if levels[i].get("mode", "free") == "timed" else ""
-		add_child(label)
-		nodes.append([button,label])
-	resized.connect(_layout_nodes)
+			lock.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+			lock.offset_left = -6 - Identity.BADGE_SIZE
+			lock.offset_right = -6
+			lock.offset_top = -6 - Identity.BADGE_SIZE
+			lock.offset_bottom = -6
+		nodes[i] = [button, label]
 	_layout_nodes()
-func point(index: int) -> Vector2:
-	return Vector2(size.x*.5 + sin(index*.91)*minf(118,size.x*.27),44+index*STEP)
-func _layout_nodes() -> void:
-	for i in nodes.size():
-		var center := point(i)
-		nodes[i][0].position = center - Vector2(32,32)
-		nodes[i][0].size = Vector2(64,64)
-		nodes[i][1].position = center + Vector2(-48,34)
-		nodes[i][1].size = Vector2(96,20)
-	queue_redraw()
-func _draw() -> void:
+	_refresh_current()
+
+func _open_level(index: int) -> void:
+	if not nodes.has(index) or not _is_unlocked(index):
+		return
+	interacted.emit()
+	level_selected.emit(index)
+
+func _refresh_current() -> void:
+	for i in nodes:
+		_style_node(nodes[i][0], i)
+		nodes[i][1].add_theme_color_override("font_color", Identity.colors(dark_mode).muted)
 	var palette := Identity.colors(dark_mode)
-	for i in maxi(0,levels.size()-1):
-		var a := point(i)
-		var b := point(i+1)
-		var route := PackedVector2Array()
-		for step in 13:
-			var t := step/12.0
-			route.append(a.lerp(b,smoothstep(0,1,t)))
-		draw_polyline(route,Color(palette.control,.48 if i < current_index else .20),2.0,true)
+	range_label.add_theme_color_override("font_color", palette.muted)
+
+func _layout_nodes() -> void:
+	var cell := Vector2((grid.size.x-GAP*(COLUMNS-1))/COLUMNS, (grid.size.y-GAP*(ROWS-1))/ROWS)
+	for i in nodes:
+		var local_index: int = i-page_index*PAGE_SIZE
+		var button: Button = nodes[i][0]
+		button.position = Vector2(local_index%COLUMNS, local_index/COLUMNS) * (cell+Vector2.ONE*GAP)
+		button.size = cell
 
 func _style_node(button: Button, index: int) -> void:
 	var palette := Identity.colors(dark_mode)
-	if button.has_node("LockBadge"): button.get_node("LockBadge").modulate = palette.muted
-	for state in ["normal", "disabled", "hover", "pressed", "focus"]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = palette.accent if index == current_index or state in ["hover", "pressed"] else palette.background if button.disabled else palette.surface
-		box.border_color = palette.text if index == current_index else palette.border
-		box.set_border_width_all(2 if index == current_index else 1)
-		box.set_corner_radius_all(32)
+	if button.has_node("LockBadge"):
+		button.get_node("LockBadge").modulate = palette.muted
+	for state in ["normal", "disabled", "hover", "pressed", "hover_pressed", "focus"]:
+		var box := Identity.Outline.new()
+		var highlighted: bool = index == current_index or state in ["hover", "pressed", "hover_pressed"]
+		var fill: Color = palette.accent if highlighted else palette.background if button.disabled else palette.surface
+		box.bg_color = Color(fill, .90 if highlighted else .80)
+		box.border_color = palette.muted if index == current_index else palette.border
+		box.stroke_width = Identity.STROKE
+		box.corner_cut = 12.0
+		box.content_margin_left = 6
+		box.content_margin_right = 6
+		box.content_margin_top = 2
+		box.content_margin_bottom = 16
+		if state == "focus":
+			box.bg_color = Color.TRANSPARENT
+			box.border_color = palette.text
+			box.stroke_width = 3.0
+			box.opening = 0.0
 		button.add_theme_stylebox_override(state, box)
 
 func set_dark_mode(dark: bool) -> void:
 	dark_mode = dark
-	for i in nodes.size(): _style_node(nodes[i][0], i)
-	queue_redraw()
+	_refresh_current()

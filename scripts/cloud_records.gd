@@ -1,5 +1,6 @@
 extends RefCounted
 ## Completed results only. Merge is commutative, associative and idempotent.
+const SCHEMA_VERSION := 3
 const MAX_BYTES := 1048576
 const MAX_RESULTS := 15000
 
@@ -12,7 +13,7 @@ static func decode(payload: String) -> Dictionary:
 	if parser.parse(payload) != OK:
 		return {"ok": false}
 	var data: Variant = parser.data
-	if not data is Dictionary or data.get("schema_version") != 2 or not data.get("results") is Array or data.results.size() > MAX_RESULTS:
+	if not data is Dictionary or data.get("schema_version") != SCHEMA_VERSION or not data.get("results") is Array or data.results.size() > MAX_RESULTS:
 		return {"ok": false}
 	var results := {}
 	for item in data.results:
@@ -43,7 +44,7 @@ static func encode(results: Dictionary) -> String:
 	var items := []
 	for key in keys:
 		items.append(results[key])
-	return JSON.stringify({"schema_version": 2, "results": items})
+	return JSON.stringify({"schema_version": SCHEMA_VERSION, "results": items})
 
 static func merge(left: String, right: String) -> Dictionary:
 	var a := decode(left)

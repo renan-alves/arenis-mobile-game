@@ -1,0 +1,18 @@
+<pt-BR>
+Interface renovada com contornos geométricos e as cores do Arenis.
+Transferência de areia mais contínua e natural.
+Revelação individual da areia misteriosa e novo padrão visual.
+Ajuste da frequência de anúncios entre fases.
+</pt-BR>
+<en-US>
+Refreshed geometric outlines with the original Arenis colors.
+Smoother, more natural sand transfers.
+Individual mystery-sand reveals and a distinct visual pattern.
+Adjusted ad frequency between levels.
+</en-US>
+<es-419>
+Interfaz renovada con contornos geométricos y los colores de Arenis.
+Transferencias de arena más continuas y naturales.
+Revelado individual de la arena misteriosa y un patrón visual propio.
+Ajuste de la frecuencia de anuncios entre niveles.
+</es-419>

@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-09",
+  "version": "0.6.5",
+  "version_code": 12,
+  "package": "com.frontmakers.arenis",
+  "change": "Removed bottom play shortcut; level grid expands into freed space",
+  "single_tap_level_access_preserved": true,
+  "banner_preserved": true,
+  "validation": {
+    "checks": 3901,
+    "suites": 3,
+    "failures": 0,
+    "summaries": [
+      "LEVEL GRID: 605 checks, 0 failures",
+      "JOURNEY: 2708 checks, 0 failures",
+      "SCREEN AUDIT: 588 checks, 0 failures"
+    ],
+    "godot_import": "passed",
+    "rendered_previews": 6,
+    "visually_reviewed": [
+      "grid-light",
+      "grid-dark",
+      "short-safe-insets"
+    ]
+  },
+  "native": {
+    "installed": true,
+    "version": "0.6.5",
+    "version_code": 12,
+    "model": "SM-S918B",
+    "install_result": "Success",
+    "install_mode": "adb install -r; no data clearing",
+    "bottom_button_absence_confirmed_in_screenshot": true,
+    "banner_visible": true
+  },
+  "captures": "docs/relatorios/imagens/grade-0.6.5",
+  "apk": {
+    "path": "build/android/arenis-0.6.5-debug.apk",
+    "bytes": 254363256,
+    "sha256": "4b740e43ed2163f0d22b193e2b7ee4928d9059ff8c71c5c288b1ebbaeed3eb7c",
+    "signature_verified": true,
+    "sample_ads": true
+  }
+}

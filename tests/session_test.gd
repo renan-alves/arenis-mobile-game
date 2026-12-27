@@ -67,8 +67,9 @@ func _run() -> void:
 	var snapshot: Dictionary = app.game.snapshot()
 	app._leave_level()
 	app._difficulty_menu()
-	check(app.root.find_children("*", "Button", true, false).any(func(button): return button.text.begins_with("Continuar —")), "Home exposes Continue")
-	app._start(0)
+	var map=app.find_child("JourneyMap",true,false)
+	check(map.current_index==0 and not map.nodes[0][0].disabled, "Home exposes the saved attempt in the current-level tile")
+	map.nodes[0][0].pressed.emit()
 	check(app.game.snapshot() == snapshot and not is_instance_valid(app.overlay), "Continue restores gameplay without repeating introductions")
 	profile.records[app.levels[0].id] = {"version": 1, "stars": 3, "best_moves": 3}
 	app._start(1)

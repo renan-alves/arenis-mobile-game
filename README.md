@@ -4,13 +4,19 @@ Jogo Android em Godot 4.7.2 e GDScript, com identidade outline, cores suaves e u
 
 ## Executar
 
-Importe `project.godot` no Godot padrão (não exige .NET) e pressione F5. A tela inicial abre o mapa e o botão Jogar/Continuar aponta para a fase atual.
+Importe `project.godot` no Godot padrão (não exige .NET) e pressione F5. A tela inicial abre uma grade de 15 níveis no trecho da fase atual. Toque em uma fase disponível para abrir diretamente.
 
 ```powershell
 .\tools\play.ps1 -GodotPath 'C:\caminho\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
 Toque no tubo de origem e depois em um tubo vazio ou com a mesma cor no topo. Só o bloco superior é despejado, inclusive parcialmente. Um destino incompatível com areia vira a nova origem; tocar novamente na origem cancela a seleção. Desfazer também custa uma jogada. Voltar abre o menu da fase, onde fica Reiniciar.
+
+## Revisão 0.6.12 — contornos e transferência
+
+Componentes geométricos com contornos abertos, cores chapadas e a paleta original preservada nos dois temas. A areia acompanha a inclinação do tubo e chega ao destino progressivamente; porções misteriosas têm padrão próprio e revelação individual. A política atual de intersticiais exige quatro conclusões elegíveis e três minutos, com os dez primeiros níveis isentos e banner permanente.
+
+[Relatório da execução](docs/relatorios/revisao-0.6.12.md) · [Auditoria visual](docs/relatorios/auditoria-visual-0.6.12.md)
 
 ## Versão 0.6.0 — jornada
 
@@ -26,7 +32,43 @@ O progresso da beta anterior foi separado por autorização do responsável: nov
 
 ## Revisão 0.6.1 — publicidade
 
-Banner mantido em todas as telas. Níveis 1–10 são isentos de anúncios de tela cheia, inclusive rejogadas. Depois, são necessárias cinco conclusões e um intervalo de cinco minutos, somente na saída do resultado. Os limites persistem entre sessões; a sincronização continua automática também nos níveis isentos. [Relatório da revisão](docs/relatorios/revisao-publicidade-0.6.1.md).
+Banner mantido em todas as telas. Níveis 1–10 são isentos de anúncios de tela cheia, inclusive rejogadas. Na política original, eram necessárias cinco conclusões e um intervalo de cinco minutos, somente na saída do resultado. Os limites persistem entre sessões; a sincronização continua automática também nos níveis isentos. [Relatório da revisão](docs/relatorios/revisao-publicidade-0.6.1.md).
+
+## Revisão 0.6.2 — grade por trechos
+
+Seleção de níveis em três colunas e cinco linhas, com páginas de 15 fases, estrelas e cadeados. Abre no trecho da fase atual, permite consultar os próximos trechos e mantém o banner visível, sem rolagem na tela inicial. [Relatório da revisão](docs/relatorios/grade-por-trechos-0.6.2.md).
+
+## Revisão 0.6.3 — fundo
+
+Removido o sol decorativo que aparecia junto à seta de avançar trecho, mantendo o fundo com dunas. [Relatório da correção](docs/relatorios/remocao-sol-0.6.3.md).
+
+## Revisão 0.6.4 — toque direto
+
+Um toque em um nível disponível já abre a fase. O botão inferior continua como atalho para a tentativa em andamento ou o próximo nível. [Relatório da revisão](docs/relatorios/toque-direto-0.6.4.md).
+
+## Revisão 0.6.5 — grade sem botão inferior
+
+Removido o botão inferior da seleção de níveis. A grade aproveita o espaço liberado e as fases continuam abrindo com um toque nos cartões. [Relatório da revisão](docs/relatorios/grade-sem-botao-0.6.5.md).
+
+## Revisão 0.6.6 — grade sem resumo inferior
+
+Removidos os textos de nível e status abaixo da grade. Os cartões ocupam toda a área disponível acima do banner. [Relatório da revisão](docs/relatorios/grade-sem-resumo-0.6.6.md).
+
+## Revisão 0.6.7 — cenário e transparência
+
+Cartões com fundo a 80% de opacidade, destaque a 90% e conteúdo opaco. Dunas mais definidas nos dois temas deixam o cenário visível através da grade. [Relatório da revisão](docs/relatorios/cenario-translucido-0.6.7.md).
+
+## Revisão 0.6.10 — banner e controles
+
+O espaço inferior do banner é reservado antes do carregamento. Ícones maiores mantêm os textos centralizados, e os ícones das barras do Android acompanham o tema do jogo. Instalado e conferido no Samsung. [Relatório da revisão](docs/relatorios/controles-banner-0.6.10.md).
+
+## Revisão 0.6.9 — abertura do Arenis
+
+No Android, a abertura usa o mascote centralizado sobre as mesmas dunas da jornada. Primeiro o mascote desaparece completamente; só depois a grade e os controles surgem com fade. O fundo permanece contínuo. A imagem padrão do Godot foi desativada; a abertura nativa usa o mascote do Arenis. [Relatório da abertura](docs/relatorios/abertura-0.6.9.md).
+
+## Revisão 0.6.8 — reset único da beta
+
+A primeira abertura desta atualização zera estrelas, recordes e partidas anteriores. Um marcador persistente impede repetir a limpeza; o progresso novo continua salvo e sincronizado normalmente. Os jogadores precisam instalar a atualização para receber o reset. Preferências e a opção de nuvem são mantidas. [Relatório do reset](docs/relatorios/reset-unico-0.6.8.md).
 
 ## Verificar
 

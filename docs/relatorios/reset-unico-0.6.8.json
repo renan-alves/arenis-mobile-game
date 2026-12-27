@@ -1,0 +1,98 @@
+{
+  "version": "0.6.8",
+  "version_code": 15,
+  "package": "com.frontmakers.arenis",
+  "change": "One-time beta progress reset upon upgrade",
+  "local": {
+    "generation": 2,
+    "save": "journey_progress_v2.cfg",
+    "old_files_removed": [
+      "progress.cfg",
+      "journey_progress.cfg"
+    ],
+    "recovery_suffixes_removed": [
+      ".bak",
+      ".tmp"
+    ],
+    "marker_persisted_before_cleanup": true,
+    "new_generation_primary_or_backup_skips_reset": true
+  },
+  "cloud": {
+    "snapshot": "arenis_journey_v2",
+    "schema_version": 3,
+    "old_cloud_payloads_rejected": true,
+    "new_cloud_progress_preserved": true,
+    "old_remote_snapshots_physically_deleted": false
+  },
+  "rollout": "Applies when each player installs this update or a later version using the same generation; old app versions are not remotely reset",
+  "preferences_and_service_state_preserved": true,
+  "validation": {
+    "checks": 8137,
+    "suites": 22,
+    "failures": 0,
+    "cli_scenarios": 6,
+    "reset_checks": 33,
+    "summaries": [
+      "PROGRESS RESET: 33 checks, 0 failures",
+      "LEVEL GRID: 605 checks, 0 failures",
+      "AD POLICY: 46 checks, 0 failures",
+      "JOURNEY: 2708 checks, 0 failures",
+      "SCREEN AUDIT: 588 checks, 0 failures",
+      "RULES: 88 checks, 0 failures",
+      "UI: 13 checks, 0 failures",
+      "SOLVER/CATALOG: 237 checks, 0 failures",
+      "IDENTITY: 18 checks, 0 failures",
+      "LAYOUT/SETTINGS: 24 checks, 0 failures",
+      "CAMPAIGN: 2545 checks, 0 failures",
+      "POLISH: 37 checks, 0 failures",
+      "REFINEMENT: 44 checks, 0 failures",
+      "PROGRESS/THEME: 29 checks, 0 failures",
+      "SAND ENDING: 13 checks, 0 failures",
+      "PALETTE: 37 checks, 0 failures",
+      "MECHANIC INTRO: 28 checks, 0 failures",
+      "SESSIONS: 20 checks, 0 failures",
+      "LOCALIZATION: 937 checks, 0 failures",
+      "BASIC TUTORIAL: 12 checks, 0 failures",
+      "ANDROID SERVICES: 58 checks, 0 failures",
+      "ANDROID FLOW: 17 checks, 0 failures"
+    ]
+  },
+  "native": {
+    "installed": true,
+    "version": "0.6.8",
+    "version_code": 15,
+    "model": "SM-S918B",
+    "legacy_completed_before": 5,
+    "completed_after": 0,
+    "old_local_files_remaining": [],
+    "generation_marker_present": true,
+    "preferences_unchanged": true,
+    "service_state_unchanged": true,
+    "sync_choice_preserved": true,
+    "restarts_verified": [
+      {
+        "completed_levels": 0,
+        "generation": 2
+      },
+      {
+        "completed_levels": 0,
+        "generation": 2
+      }
+    ],
+    "cloud_status_visually_confirmed": "Progresso sincronizado",
+    "old_progress_not_restored_after_sync_and_restarts": true,
+    "preferences_unchanged_after_restarts": true,
+    "service_state_unchanged_after_restarts": true
+  },
+  "apk": {
+    "path": "build/android/arenis-0.6.8-debug.apk",
+    "bytes": 255048545,
+    "sha256": "18c06e69e36db64a4476040536164fceef2491b55b2d85edc082862ddfb165b2",
+    "signature_verified": true,
+    "sample_ads": true,
+    "levels": 150,
+    "languages": 3,
+    "arm64_present": true,
+    "new_native_snapshot_name_verified_in_dex": true
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "version": "0.6.10",
+  "version_code": 17,
+  "package": "com.frontmakers.arenis",
+  "date": "2026-12-10",
+  "changes": {
+    "banner": "Reserve SDK adaptive height plus system bottom inset before loading; preserve reservation while unavailable or loading",
+    "icons": {
+      "interactive": 48,
+      "target": 64,
+      "text_action": 40,
+      "lock_badge": 24,
+      "svg_source": 48,
+      "centered_labels": true
+    },
+    "system_bars": "Dark status/navigation icons for the light game theme, light icons for dark; reapply after resume and focus return"
+  },
+  "validation": {
+    "checks": 8213,
+    "suites": 24,
+    "failures": 0,
+    "cli_scenarios": 6,
+    "chrome_regression_checks": 40,
+    "rendered_fixture_screens": 10,
+    "viewport_sizes": [
+      [
+        540,
+        960
+      ],
+      [
+        540,
+        800
+      ]
+    ],
+    "locales": [
+      "pt_BR",
+      "en",
+      "es_419"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ]
+  },
+  "native": {
+    "installed": true,
+    "model": "SM-S918B",
+    "version": "0.6.10",
+    "version_code": 17,
+    "signature_verified": true,
+    "test_banner_observed": true,
+    "banner_samples": {
+      "before_ad": {
+        "time": 2.11,
+        "tile_y": 1140,
+        "match": 0.99493
+      },
+      "after_ad": {
+        "time": 2.625,
+        "tile_y": 1140,
+        "match": 0.99996
+      }
+    },
+    "banner_layout_shift_pixels": 0,
+    "video_size": [
+      720,
+      1544
+    ],
+    "status_icons_visually_checked": [
+      "dark",
+      "light",
+      "light_after_resume",
+      "dark_restored"
+    ],
+    "original_theme_restored": true,
+    "preferences_unchanged": true,
+    "service_state_unchanged": true,
+    "progress_identical_except_save_sequence": true,
+    "save_generation": 2,
+    "physical_captures_published": false
+  },
+  "apk": {
+    "path": "build/android/arenis-0.6.10-debug.apk",
+    "sha256": "4db3ec48a87da3b1d4ded09b6c029cffb6fcb430990f2bd06fe36c91e425dc33",
+    "test_ads": true
+  },
+  "limitations": [
+    "Physical checks covered SM-S918B; Android API 24-29 fallback compiled but not exercised on a physical device in this revision",
+    "Network-failure reservation covered by unchanged native sizing path and Godot regression scenarios; physical video covered successful loading"
+  ],
+  "sources": [
+    "https://developers.google.com/admob/android/reference/com/google/android/gms/ads/AdSize",
+    "https://developer.android.com/develop/ui/views/layout/edge-to-edge"
+  ]
+}

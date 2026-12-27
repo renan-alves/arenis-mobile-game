@@ -34,6 +34,7 @@ func _run() -> void:
 	await process_frame
 	var actions = scene.root.find_children("*", "Button", true, false)
 	check(not actions.any(func(button): return button.text == "Resultados anteriores"), "Campaign has no previous results action")
+	scene.find_child("JourneyMap", true, false).show_page(107 / 15)
 	check(scene.find_child("JourneyMap", true, false).nodes[107][1].text == "★★★", "Current Hard 8 displays its saved stars in grid")
 	# Start a clean current board; opening a result without victory cannot save it.
 	progress.records[levels[99].id] = {"version": 1, "stars": 1, "best_moves": 50}
@@ -51,7 +52,7 @@ func _run() -> void:
 		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 			var property: String = "font_color" if state == "normal" else "font_" + state + "_color"
 			var foreground := toggle.get_theme_color(property)
-			var background: StyleBoxFlat = toggle.get_theme_stylebox(state)
+			var background = toggle.get_theme_stylebox(state)
 			check(_contrast(foreground, background.bg_color) >= 4.5, "Toggle contrast in %s / dark=%s" % [state, dark])
 		scene._close_modal(false)
 	# Save current Medium/Hard wins via the real final transfer and completion UI.
@@ -82,9 +83,11 @@ func _run() -> void:
 	root.add_child(reopened)
 	reopened._choose_difficulty("hard")
 	await process_frame
+	reopened.find_child("JourneyMap", true, false).show_page(100 / 15)
 	check(reopened.find_child("JourneyMap", true, false).nodes[100][1].text == "★★★", "Hard stars remain visible after reopening app")
 	reopened._choose_difficulty("medium")
 	await process_frame
+	reopened.find_child("JourneyMap", true, false).show_page(50 / 15)
 	check(reopened._is_unlocked(51) and reopened.find_child("JourneyMap", true, false).nodes[50][1].text == "★★★", "Medium score and sequential access remain after reopening")
 	reopened.queue_free()
 	await process_frame

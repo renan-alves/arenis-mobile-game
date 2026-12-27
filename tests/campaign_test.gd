@@ -52,8 +52,7 @@ func _run() -> void:
 	scene._choose_difficulty("easy")
 	await process_frame
 	await process_frame
-	var scroll = scene.root.find_children("*", "ScrollContainer", true, false)[0]
-	check(not scroll.get_h_scroll_bar().is_visible_in_tree(), "Campaign grid has no horizontal overflow")
+	check(scene.root.find_children("*", "ScrollContainer", true, false).is_empty(), "Campaign grid fits without a scrolling surface")
 	check(scene.active_difficulty == "journey", "Single campaign selection")
 	scene._start(0)
 	scene._close_modal()

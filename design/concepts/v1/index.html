@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Arenis · Prévia da identidade</title>
+  <link rel="stylesheet" href="preview.css">
+  <script src="model.js" defer></script>
+  <script src="preview.js" defer></script>
+</head>
+<body data-theme="light">
+  <header class="page-header">
+    <a class="brand" href="index.html" aria-label="Arenis, início da prévia">arenis<span>Sand Sort Challenge</span></a>
+    <span class="review-tag">Estudo visual 01 · em revisão</span>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">IDENTIDADE VISUAL E MASCOTE</p>
+      <h1>Um pouco de cor.<br>Espaço para respirar.</h1>
+      <p>Contornos suaves, tons pastéis e um pequeno olhar que acompanha cada jogada.</p>
+    </section>
+    <div class="workspace">
+      <section class="preview-column" aria-label="Simulação visual de uma fase">
+        <div class="game-preview" id="game-preview">
+          <div class="game-header"><span data-icon="back" aria-hidden="true"></span><h2>Nível 1</h2><svg id="mascot" viewBox="0 0 128 128" role="img" aria-label="Mascote geométrico de olhos animados"></svg></div>
+          <div class="game-meta"><span>Fácil</span><span id="moves">0 jogadas</span></div>
+          <div class="bottles" id="bottles">
+            <button class="bottle" data-bottle="0" aria-label="Olhar para o frasco 1"></button>
+            <button class="bottle" data-bottle="1" aria-label="Olhar para o frasco 2"></button>
+            <button class="bottle" data-bottle="2" aria-label="Olhar para o frasco 3"></button>
+            <svg id="stream" viewBox="0 0 360 235" aria-hidden="true"></svg>
+          </div>
+          <p class="game-status" id="game-status" role="status">Toque em um frasco para mover o olhar.</p>
+          <div class="game-actions"><button id="show-pour"><span data-icon="play"></span>Demonstrar jogada</button></div>
+          <div class="game-footer"><span><span data-icon="levels"></span>Fases</span><span data-icon="pause"></span></div>
+        </div>
+        <p class="preview-caption">Simulação visual do mascote. O protótipo jogável continua no Godot.</p>
+      </section>
+      <aside class="controls" aria-label="Controles da prévia">
+        <section class="control-section">
+          <p class="eyebrow">01 / FORMA</p>
+          <h2>Uma forma. Só dois olhos.</h2>
+          <div class="shape-options" role="group" aria-label="Escolha da silhueta">
+            <button data-shape="a" aria-pressed="true"><span class="mini-mascot"></span><strong>A</strong><span>Triângulo suave</span></button>
+            <button data-shape="b" aria-pressed="false"><span class="mini-mascot"></span><strong>B</strong><span>Círculo</span></button>
+            <button data-shape="c" aria-pressed="false"><span class="mini-mascot"></span><strong>C</strong><span>Quadrado suave</span></button>
+          </div>
+          <p class="hint">Minha sugestão é A: lembra um grão arredondado e mantém uma silhueta própria em tamanho pequeno.</p>
+        </section>
+        <section class="control-section">
+          <p class="eyebrow">02 / LUZ</p>
+          <div class="segmented" role="group" aria-label="Tema da prévia"><button data-theme-option="light" aria-pressed="true"><span data-icon="sun"></span>Claro</button><button data-theme-option="dark" aria-pressed="false"><span data-icon="moon"></span>Escuro</button></div>
+          <div class="swatches" aria-label="Paleta pastel"><span style="--swatch:#DCEAE1" title="Sálvia"></span><span style="--swatch:#EBC4BC" title="Coral"></span><span style="--swatch:#BBDADD" title="Água"></span><span style="--swatch:#E8D9B1" title="Areia"></span><span style="--swatch:#D9D0E9" title="Lavanda"></span></div>
+          <p class="hint">Cores delicadas no preenchimento; texto, olhos e contornos com contraste.</p>
+          <label class="toggle"><input type="checkbox" id="soft-fill" checked> Preenchimento pastel bem leve no mascote</label>
+        </section>
+        <section class="control-section">
+          <p class="eyebrow">03 / EXPRESSÃO</p>
+          <div class="expression-actions"><button id="blink">Piscar</button><button id="idle">Ficar à vontade</button></div>
+          <label class="toggle"><input type="checkbox" id="auto-motion" checked> Piscadas e olhar ocioso</label>
+          <label class="toggle"><input type="checkbox" id="pointer-look"> Experimentar olhar seguindo o ponteiro</label>
+          <p class="hint">Na jogada, o olhar passa pela origem, acompanha a areia e chega ao destino. Em repouso, pequenos movimentos e piscadas.</p>
+        </section>
+      </aside>
+    </div>
+    <footer class="page-footer">Conceitos editáveis para avaliação · Manrope · contornos arredondados <a href="concept-board.svg">Ver prancha completa ↗</a></footer>
+  </main>
+  <output id="self-test" hidden></output>
+</body>
+</html>

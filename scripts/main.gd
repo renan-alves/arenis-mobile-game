@@ -1,5 +1,6 @@
 extends Control
 signal transfer_finished
+signal startup_finished
 
 const Catalog = preload("res://scripts/level_catalog.gd")
 const Rules = preload("res://scripts/rules.gd")
@@ -15,7 +16,12 @@ const BasicTutorial = preload("res://scripts/basic_tutorial.gd")
 const Localization = preload("res://scripts/localization.gd")
 const AndroidServices = preload("res://scripts/android_services.gd")
 const Desert = preload("res://scripts/desert.gd")
+const StartupSplash = preload("res://scripts/startup_splash.gd")
 const JourneyMap = preload("res://scripts/journey_map.gd")
+const ContourIllustration = preload("res://scripts/contour_illustration.gd")
+var startup_enabled := OS.get_name() == "Android"
+var startup_blocking := false
+var startup_layer: CanvasLayer
 var levels: Array = []
 var game: RefCounted
 var level_index := 0
@@ -82,6 +88,21 @@ func _ready() -> void:
 	add_child(audio)
 	get_tree().auto_accept_quit = false
 	get_tree().quit_on_go_back = false
+	_apply_theme()
+	if startup_enabled:
+		startup_blocking = true
+		chrome.modulate.a = 0
+		startup_layer = StartupSplash.new()
+		startup_layer.dark_mode = dark_mode
+		startup_layer.mascot_hidden.connect(_reveal_startup_ui)
+		add_child(startup_layer)
+		_load_initial_content.call_deferred()
+	else:
+		_load_initial_content()
+
+func _load_initial_content() -> void:
+	if startup_blocking:
+		await get_tree().process_frame
 	var loaded := Catalog.load_file(level_pack_path)
 	if not loaded.ok:
 		var label := Label.new()
@@ -89,6 +110,9 @@ func _ready() -> void:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		add_child(label)
+		if startup_blocking:
+			label.modulate.a = 0
+			startup_layer.dismiss_when_ready()
 		push_error(label.text)
 		return
 	levels = loaded.pack.levels
@@ -103,14 +127,30 @@ func _ready() -> void:
 	services.safe_area_changed.connect(_apply_safe_top)
 	services.progress_changed.connect(_on_cloud_progress)
 	add_child(services)
+	services.set_dark_mode(dark_mode)
 	if OS.get_name() == "Android":
 		banner.hide()
-		apply_banner_measurement(size.x, 0)
 	_show_levels()
+	if startup_blocking:
+		startup_layer.dismiss_when_ready()
+
+func _reveal_startup_ui() -> void:
+	startup_blocking = false
+	# The covering desert is identical to the one below. Removing it never
+	# exposes a blank frame; only the UI starts fading in at this point.
+	var reveal := create_tween().set_parallel(true)
+	for child in get_children():
+		if child is Control and child != desert:
+			child.modulate.a = 0
+			reveal.tween_property(child,"modulate:a",1.0,.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	chrome.modulate.a = 0
+	reveal.tween_property(chrome,"modulate:a",1.0,.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await reveal.finished
+	startup_finished.emit()
 
 func _reset_layout() -> void:
 	for child in get_children():
-		if child == chrome_layer or child == audio or child == services or child == desert:
+		if child == chrome_layer or child == audio or child == services or child == desert or child == startup_layer:
 			continue
 		remove_child(child)
 		child.queue_free()
@@ -155,7 +195,7 @@ func _base(title: String, subtitle: String) -> void:
 	mascot.dark_mode = dark_mode
 	header.add_child(mascot)
 	var theme_space := Control.new()
-	theme_space.custom_minimum_size.x = 50
+	theme_space.custom_minimum_size.x = Identity.ICON_BUTTON_SIZE
 	header.add_child(theme_space)
 	var heading := _label(title, 28)
 	heading.add_theme_font_override("font", Identity.font(600))
@@ -177,7 +217,7 @@ func _button(parent: Node, text: String, action: Callable) -> Button:
 	var icon_names := {"Desfazer": "undo", "Reiniciar": "restart", "Menu da fase": "more", "Próxima fase": "play", "Rejogar": "restart", "Seleção de níveis": "levels"}
 	if icon_names.has(text):
 		_set_button_icon(button, icon_names[text])
-	button.custom_minimum_size.y = 52
+	button.custom_minimum_size.y = Identity.ICON_BUTTON_SIZE
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.pressed.connect(func():
 		audio.play_tap()
@@ -258,7 +298,7 @@ func _build_game() -> void:
 	undo_button = _icon_button(toolbar, "undo", "Desfazer", _undo)
 	_icon_button(toolbar, "help", "Como jogar", _show_lesson)
 	var theme_space := Control.new()
-	theme_space.custom_minimum_size.x = 50
+	theme_space.custom_minimum_size.x = Identity.ICON_BUTTON_SIZE
 	toolbar.add_child(theme_space)
 	var summary := HBoxContainer.new()
 	summary.add_theme_constant_override("separation", 20)
@@ -411,9 +451,12 @@ func _animate_transfer(source: int, target: int, before: Dictionary, after: Dict
 		view.units = before.bottles[view.index].duplicate(true)
 		view.fill_units = view.units.size()
 	bottle_views[target].units = after.bottles[target].duplicate(true)
+	# Incoming portions have passed the lip before they become visible here.
+	bottle_views[target].known = game.known.duplicate()
 	undo_button.disabled = true
 	var origin_view: Control = bottle_views[source]
 	var target_view: Control = bottle_views[target]
+	origin_view.active_pour_bottom = before.bottles[source].size() - amount
 	origin_view.z_index = 20
 	stream.z_index = 30
 	var start: Vector2 = origin_view.global_position + Vector2(origin_view.size.x / 2, Bottle.TOP_PADDING)
@@ -423,15 +466,15 @@ func _animate_transfer(source: int, target: int, before: Dictionary, after: Dict
 		side = 1.0 if destination.x < size.x / 2 else -1.0
 	if destination.x + side * 76 < 125 or destination.x + side * 76 > size.x - 125:
 		side = -side
-	fluid_tilt = -side * 0.32
-	var desired := destination + Vector2(side * 76, -42)
+	fluid_tilt = -side * 1.68
+	var desired := destination + Vector2(side * 30, -42)
 	var body_shift: float = sin(fluid_tilt) * origin_view.tube_height
 	desired.x = clampf(desired.x, 50 + maxf(0, body_shift), size.x - 50 + minf(0, body_shift))
 	desired.y = maxf(desired.y, board.global_position.y + 4)
 	var rotation_delta := Vector2(sin(fluid_tilt) * origin_view.tube_height, (1 - cos(fluid_tilt)) * origin_view.tube_height)
 	fluid_travel = desired - start - rotation_delta
-	stream.source = origin_view.mouth_position()
-	stream.target = destination + Vector2(0, 9)
+	stream.source = origin_view.spout_position()
+	stream.target = target_view.surface_position()
 	stream.color = color
 	stream.color_id = str(before.bottles[source].back().color)
 	stream.set_dark_mode(dark_mode)
@@ -447,6 +490,7 @@ func _animate_transfer(source: int, target: int, before: Dictionary, after: Dict
 	origin_view.pour_offset = Vector2.ZERO
 	origin_view.pour_angle = 0
 	origin_view.z_index = 0
+	origin_view.active_pour_bottom = -1
 	origin_view.queue_redraw()
 	# Give the final grains time to settle before showing a victory or accepting a new move.
 	await get_tree().create_timer(0.1).timeout
@@ -464,15 +508,19 @@ func _animate_stream(value: float) -> void:
 	var source_view: Control = bottle_views[fluid_source]
 	source_view.pour_offset = fluid_travel * pose
 	source_view.pour_angle = fluid_tilt * pose
-	stream.source = source_view.mouth_position()
-	stream.target = bottle_views[fluid_target].mouth_position() + Vector2(0, 9)
 	stream.progress = clampf((value - 0.18) / 0.66, 0, 1)
+	var drained := Stream.emitted_fraction(stream.progress)
+	var arrived := Stream.arrived_fraction(stream.progress)
+	source_view.fill_units = fluid_before.bottles[fluid_source].size() - fluid_amount * drained
+	var exposed: Dictionary = fluid_before.get("known", game.known).duplicate()
+	for j in range(maxi(source_view.active_pour_bottom, floori(source_view.fill_units)), source_view.units.size()):
+		exposed[source_view.units[j].id] = true
+	source_view.known = exposed
+	bottle_views[fluid_target].fill_units = fluid_before.bottles[fluid_target].size() + fluid_amount * arrived
+	stream.source = source_view.spout_position()
+	stream.target = bottle_views[fluid_target].surface_position()
 	audio.update_sand_flow(stream.progress)
 	stream.queue_redraw()
-	var drained := smoothstep(0.18, 0.695, value)
-	var arrived := smoothstep(0.325, 0.84, value)
-	source_view.fill_units = fluid_before.bottles[fluid_source].size() - fluid_amount * drained
-	bottle_views[fluid_target].fill_units = fluid_before.bottles[fluid_target].size() + fluid_amount * arrived
 	source_view.queue_redraw()
 	bottle_views[fluid_target].queue_redraw()
 	mascot.look_at_point(stream.point_at(clampf(stream.progress * 1.5 - 0.25, 0, 1)), 0.3, "pour")
@@ -539,7 +587,7 @@ func _modal(title: String, message: String, pinned_action := false) -> VBoxConta
 	heading.add_theme_font_size_override("font_size",28)
 	heading_row.add_child(heading)
 	var theme_space := Control.new()
-	theme_space.custom_minimum_size.x = 56
+	theme_space.custom_minimum_size.x = Identity.ICON_BUTTON_SIZE
 	heading_row.add_child(theme_space)
 	var scroll := ScrollContainer.new()
 	scroll.name = "ModalScroll"
@@ -552,6 +600,12 @@ func _modal(title: String, message: String, pinned_action := false) -> VBoxConta
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation",14)
 	scroll.add_child(body)
+	if title in ["Como jogar", "Tempo esgotado", "Acabaram as jogadas"]:
+		var illustration := ContourIllustration.new()
+		illustration.name = "ContourIllustration"
+		illustration.dark_mode = dark_mode
+		illustration.kind = "practice" if title == "Como jogar" else "retry"
+		body.add_child(illustration)
 	if not message.is_empty():
 		var text := Label.new()
 		text.text = tr(message)
@@ -704,7 +758,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _back() -> void:
-	if busy:
+	if busy or startup_blocking:
 		return
 	if is_instance_valid(overlay):
 		if game != null and game.won():
@@ -721,6 +775,8 @@ func _apply_theme() -> void:
 	if is_instance_valid(chrome):
 		chrome.theme = theme
 	RenderingServer.set_default_clear_color(colors.background)
+	if is_instance_valid(services):
+		services.set_dark_mode(dark_mode)
 
 func _toggle_theme() -> void:
 	var cover := _theme_snapshot()
@@ -747,7 +803,9 @@ func _icon_button(parent: Node, icon_name: String, caption: String, action: Call
 	button.icon = load("res://assets/icons/%s.svg" % icon_name)
 	button.tooltip_text = tr(caption)
 	button.accessibility_name = tr(caption)
-	button.custom_minimum_size = Vector2(50, 48)
+	button.custom_minimum_size = Vector2.ONE * Identity.ICON_BUTTON_SIZE
+	button.theme_type_variation = "IconButton"
+	button.expand_icon = true
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.flat = true
 	button.pressed.connect(func():
@@ -863,7 +921,7 @@ func _show_mechanic_intro(kind: String) -> void:
 		return
 	var titles := {"hidden": "Areia escondida", "locked": "Frascos trancados", "combined": "Dois obstáculos juntos"}
 	var messages := {
-		"hidden": "As camadas cinzas têm cores fixas.\n\nDespeje o bloco de cima para expor a camada escondida. Quando um bloco chega ao topo de um tubo destrancado, sua cor é revelada.\n\nDesfazer mantém as cores que você descobriu. Reiniciar esconde as cores novamente.",
+		"hidden": "As porções com ? escondem cores fixas.\n\nCada porção revela sua cor quando fica exposta no topo de um tubo destrancado. Porções ainda cobertas continuam misteriosas, mesmo que tenham a mesma cor.\n\nDesfazer mantém as cores descobertas. Reiniciar esconde as cores novamente.",
 		"locked": "O cadeado mostra a cor que abre este tubo.\n\nEncha outro tubo destrancado com uma única cor igual à do cadeado. Um tubo apenas parcialmente cheio não abre a tranca.\n\nEnquanto estiver trancado, o tubo não recebe nem despeja areia. Desfazer pode fechar a tranca novamente.",
 		"combined": "Agora há camadas escondidas e frascos trancados na mesma fase.\n\nExpor o bloco do topo revela sua cor. Completar em outro tubo a cor do cadeado abre a tranca.\n\nVeja como uma mesma jogada pode revelar uma camada e destrancar um tubo."}
 	var actions := _modal(titles[kind], messages[kind], true)
@@ -895,23 +953,12 @@ func _show_campaign() -> void:
 	if is_instance_valid(desert): desert.subdued = false
 	_base("Sua jornada", "")
 	var current: int = progress.latest_attempt(levels)
-	var continuing := current >= 0
 	if current < 0:
 		current = levels.size()-1
 		for i in levels.size():
 			if progress.record(levels[i]).is_empty():
 				current = i
 				break
-	var caption := tr("Continuar — Nível %d") if continuing else tr("Jogar — Nível %d")
-	var play := _button(root, caption % (current+1), _start.bind(current))
-	play.name = "PlayCurrentLevel"
-	play.custom_minimum_size.y = 62
-	var scroll := ScrollContainer.new()
-	scroll.name = "CampaignMapScroll"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(scroll)
 	var map := JourneyMap.new()
 	map.name = "JourneyMap"
 	map.levels = levels
@@ -919,12 +966,8 @@ func _show_campaign() -> void:
 	map.current_index = current
 	map.dark_mode = dark_mode
 	map.level_selected.connect(_start)
-	scroll.add_child(map)
-	_center_map.call_deferred(scroll, current)
-
-func _center_map(scroll: Variant, current: int) -> void:
-	if is_instance_valid(scroll):
-		scroll.scroll_vertical = maxi(0, int(44+current*JourneyMap.STEP-scroll.size.y*.42))
+	map.interacted.connect(audio.play_tap)
+	root.add_child(map)
 
 func _mode_name(level: Dictionary) -> String:
 	return tr("Limite de jogadas") if level.get("mode", "free") == "moves" else tr("Desafio de tempo") if level.get("mode", "free") == "timed" else tr("Sem limites")
@@ -985,10 +1028,10 @@ func _setup_chrome() -> void:
 	theme_button = _icon_button(chrome, "moon", "Alternar tema", _toggle_theme)
 	theme_button.z_index = 10
 	theme_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	theme_button.offset_left = -74
+	theme_button.offset_left = -24 - Identity.ICON_BUTTON_SIZE
 	theme_button.offset_right = -24
-	theme_button.offset_top = 40
-	theme_button.offset_bottom = 88
+	theme_button.offset_top = 32
+	theme_button.offset_bottom = 96
 	banner = PanelContainer.new()
 	banner.z_index = 3
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1017,14 +1060,17 @@ func _set_button_icon(button: Button, icon_name: String, disabled := false) -> v
 	button.add_child(icon)
 	icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
 	icon.offset_left = 12
-	icon.offset_right = 32
-	icon.offset_top = -10
-	icon.offset_bottom = 10
+	icon.offset_right = 12 + Identity.ACTION_ICON_SIZE
+	icon.offset_top = -Identity.ACTION_ICON_SIZE / 2.0
+	icon.offset_bottom = Identity.ACTION_ICON_SIZE / 2.0
+	button.theme_type_variation = "ActionButton"
 	icon.modulate = colors.muted if disabled else colors.text
 	button.set_meta("action_icon", icon_name)
 
 func _fade_in(control: Control, duration: float) -> void:
 	control.modulate.a = 0
+	if startup_blocking:
+		return
 	control.create_tween().tween_property(control, "modulate:a", 1.0, duration).set_trans(Tween.TRANS_SINE)
 
 func _theme_snapshot() -> Control:
@@ -1070,6 +1116,8 @@ func _recolor(node: Node, old: Dictionary) -> void:
 	elif node.get_script() == MechanicDemo:
 		node.set_dark_mode(dark_mode)
 	elif node.get_script() == BasicTutorial:
+		node.set_dark_mode(dark_mode)
+	elif node.get_script() == ContourIllustration:
 		node.set_dark_mode(dark_mode)
 	for child in node.get_children():
 		_recolor(child, old)
@@ -1147,9 +1195,11 @@ func _fit_board(center: Variant) -> void:
 
 func apply_banner_measurement(screen_width_px: float, height_px: float) -> void:
 	# Native SDK callback: measured pixels, including any bottom system inset.
-	if screen_width_px <= 0 or height_px < 0:
+	if screen_width_px <= 0 or height_px <= 0:
 		return
-	banner_height_units = height_px * size.x / screen_width_px
+	var reserved := height_px * size.x / screen_width_px
+	if is_equal_approx(reserved, banner_height_units): return
+	banner_height_units = reserved
 	banner.offset_top = -banner_height_units
 	if is_instance_valid(status):
 		status.offset_top = -banner_height_units - 28
@@ -1227,8 +1277,8 @@ func _apply_safe_top(width_px: float, top_px: float) -> void:
 		return
 	var change := next - safe_top
 	safe_top = next
-	theme_button.offset_top = 40 + safe_top
-	theme_button.offset_bottom = 88 + safe_top
+	theme_button.offset_top = 32 + safe_top
+	theme_button.offset_bottom = 96 + safe_top
 	for margin in find_children("*", "MarginContainer", true, false):
 		if margin.has_meta("safe_top"):
 			margin.add_theme_constant_override("margin_top", margin.get_theme_constant("margin_top") + ceili(change))

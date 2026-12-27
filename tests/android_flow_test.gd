@@ -1,4 +1,5 @@
 extends SceneTree
+const Cloud = preload("res://scripts/cloud_records.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Preferences = preload("res://scripts/preferences.gd")
 var checks := 0
@@ -41,9 +42,9 @@ func _run() -> void:
 	var original_top: float = app.theme_button.offset_top
 	app._apply_safe_top(1080, 48)
 	await process_frame
-	check(is_equal_approx(app.theme_button.offset_top, 40 + 48 * app.size.x / 1080), "System top inset moves persistent theme control")
+	check(is_equal_approx(app.theme_button.offset_top, 32 + 48 * app.size.x / 1080), "System top inset moves persistent theme control")
 	app._apply_safe_top(1080, 48)
-	check(is_equal_approx(app.theme_button.offset_top, 40 + app.safe_top), "Repeated native insets do not accumulate")
+	check(is_equal_approx(app.theme_button.offset_top, 32 + app.safe_top), "Repeated native insets do not accumulate")
 	app._apply_safe_top(1080, 0)
 	check(is_equal_approx(app.theme_button.offset_top, original_top), "Removing system inset restores original alignment")
 	app._show_services()
@@ -56,7 +57,7 @@ func _run() -> void:
 	app._difficulty_menu()
 	app._show_services()
 	var account_modal = app.overlay
-	var remote := {"schema_version": 2, "results": [{"id": "level-002", "version": 1, "rules_version": 3, "stars": 3, "best_moves": 6}]}
+	var remote := {"schema_version": Cloud.SCHEMA_VERSION, "results": [{"id": "level-002", "version": 1, "rules_version": 3, "stars": 3, "best_moves": 6}]}
 	app.progress.merge_cloud(JSON.stringify(remote), app.levels)
 	app._on_cloud_progress()
 	check(app.overlay == account_modal and is_instance_valid(account_modal), "Cloud restore preserves the account modal while it is in use")

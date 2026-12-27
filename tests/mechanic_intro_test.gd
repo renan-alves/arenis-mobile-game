@@ -41,7 +41,7 @@ func _run() -> void:
 		else:
 			check(not demo.game.locks[2] and demo.game.bottles[0].size() == demo.capacity, "Example fills key color and unlocks its tube")
 			if expected == "combined":
-				check(demo.game.known.has("1:0"), "Combined example also reveals the covered color")
+				check(demo.game.known.has("1:%d" % (demo.capacity - 2)) and not demo.game.known.has("1:0"), "Combined example reveals only the exposed portion, preserving deeper mysteries")
 		check(app.game.snapshot() == before and app.game.known == knowledge, "Example never moves or reveals the real board")
 		if index == 60:
 			app._toggle_theme()

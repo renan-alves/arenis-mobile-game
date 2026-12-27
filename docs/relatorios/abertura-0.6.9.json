@@ -1,0 +1,81 @@
+{
+  "version": "0.6.9",
+  "version_code": 16,
+  "package": "com.frontmakers.arenis",
+  "date": "2026-12-10",
+  "change": "Sequential mascot fade-out then level-grid fade-in over continuous dunes",
+  "opening": {
+    "shared_desert_renderer": true,
+    "centered_mascot_size": [
+      224,
+      224
+    ],
+    "minimum_presentation_seconds": 0.35,
+    "mascot_fade_seconds": 0.35,
+    "ui_fade_seconds": 0.28,
+    "ui_begins_at_mascot_alpha": 0,
+    "default_godot_boot_image": false,
+    "native_mascot_vector": true,
+    "native_waits_for_rendered_frame": true,
+    "native_gate_failsafe_seconds": 3,
+    "replayed_when_returning_to_grid": false
+  },
+  "validation": {
+    "checks": 8173,
+    "suites": 23,
+    "failures": 0,
+    "cli_scenarios": 6,
+    "startup_checks": 36,
+    "targeted_checks_repeated_after_native_fix": [
+      "STARTUP: 36 checks, 0 failures",
+      "ANDROID FLOW: 17 checks, 0 failures"
+    ],
+    "rendered_frames": 24,
+    "render_themes": [
+      "light",
+      "dark"
+    ],
+    "background_constant": true,
+    "no_mascot_grid_overlap": true
+  },
+  "native": {
+    "installed": true,
+    "model": "SM-S918B",
+    "version": "0.6.9",
+    "version_code": 16,
+    "checked_theme": "dark",
+    "cold_openings_after_fix": 2,
+    "video_frames_last_opening": 380,
+    "bright_boot_frames_after_fix": 0,
+    "visual_sequence_checked": true,
+    "godot_logo_visible": false,
+    "signature_verified": true,
+    "campaign_levels": 150,
+    "locales": [
+      "pt_BR",
+      "en",
+      "es_419"
+    ],
+    "architecture": "arm64-v8a",
+    "new_progress_unchanged": true,
+    "preferences_unchanged": true,
+    "service_state_unchanged": true,
+    "physical_captures_published": false,
+    "play_games_native_welcome_overlay_observed": true
+  },
+  "persistence": {
+    "generation": 2,
+    "cloud_snapshot": "arenis_journey_v2",
+    "cloud_schema": 3,
+    "new_reset": false
+  },
+  "apk": {
+    "path": "build/android/arenis-0.6.9-debug.apk",
+    "sha256": "d24d4faf58d719bfac3bec6e0f5fca136dea75e97fc432e87bccbcd148e60969"
+  },
+  "scope": "Debug APK with test ads; no store publication; OS starting window follows Android theme, custom scene follows game preference",
+  "sources": [
+    "https://docs.godotengine.org/en/stable/classes/class_projectsettings.html#class-projectsettings-property-application-boot-splash-show-image",
+    "https://developer.android.com/develop/ui/views/launch/splash-screen/"
+  ]
+}

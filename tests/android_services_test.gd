@@ -29,7 +29,7 @@ func check(condition: bool, message: String) -> void:
 func _initialize() -> void:
 	_run.call_deferred()
 func payload(items: Array) -> String:
-	return JSON.stringify({"schema_version": 2, "results": items})
+	return JSON.stringify({"schema_version": Cloud.SCHEMA_VERSION, "results": items})
 func result(id := "level-001", stars := 2, moves := 8, version := 1) -> Dictionary:
 	return {"id": id, "version": version, "rules_version": 3, "stars": stars, "best_moves": moves}
 func continued() -> void: continuations += 1
@@ -79,9 +79,9 @@ func _run() -> void:
 	state.completed(10)
 	check(state.completions == 0, "Introductory levels do not build an ad break")
 	for i in 5: state.completed(11)
-	check(State.new(path + ".state", read_clock).completions == 5, "Five-completion cadence persists")
+	check(State.new(path + ".state", read_clock).completions == 4, "Four-completion cadence persists")
 	state.completed(11)
-	check(state.completions == 5, "Offline completions cannot accumulate multiple ad breaks")
+	check(state.completions == 4, "Offline completions cannot accumulate multiple ad breaks")
 	state.set_cloud_enabled(true)
 	check(State.new(path + ".state", read_clock).cloud_enabled, "Cloud choice persists")
 	state.consume_ad_break()
@@ -99,14 +99,14 @@ func _run() -> void:
 	services.transition(continued, level)
 	check(continuations == 2 and native.requests == 0, "One completion does not request interstitial")
 	for i in 4: services.completed(level)
-	clock.now += 300
+	clock.now += 180
 	services.transition(continued, level)
-	check(native.requests == 1 and continuations == 2, "Ad requires five eligible completions and elapsed cooldown")
+	check(native.requests == 1 and continuations == 2, "Ad requires four eligible completions and elapsed cooldown")
 	services.transition(continued, level)
 	check(native.requests == 1, "Repeated tap cannot schedule a second ad")
 	services._interstitial_state("unavailable")
 	await process_frame
-	check(continuations == 3 and services.state.completions == 5, "Unavailable ad continues without consuming cadence")
+	check(continuations == 3 and services.state.completions == 4, "Unavailable ad continues without consuming cadence")
 	services._interstitial_state("closed")
 	await process_frame
 	check(continuations == 3, "Late duplicate callback cannot navigate again")
@@ -123,7 +123,7 @@ func _run() -> void:
 	await process_frame
 	check(continuations == 4, "Closing ad continues once")
 	for i in 5: services.completed(level)
-	clock.now += 300
+	clock.now += 180
 	services.transition(continued, level)
 	services._process(4)
 	await process_frame
