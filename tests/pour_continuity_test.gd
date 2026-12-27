@@ -49,13 +49,55 @@ func run() -> void:
 	for angle in [-1.68,-1.0,1.0,1.68]:
 		bottle.pour_angle=angle
 		for fraction in [.15,.5,.85]:
-			var plane := bottle._sand_plane(cavity,fraction)
-			var clipped := bottle._clip_gravity(cavity,plane,true)
+			var gravity := Vector2.DOWN.rotated(-angle)
+			var plane := bottle._sand_plane(cavity,fraction,gravity)
+			var clipped := bottle._clip_plane(cavity,plane,true,gravity)
 			check(absf(bottle._polygon_area(clipped)/6400.0-fraction)<.002,"Tilting preserves sand area and free-surface volume")
 			var surface := PackedVector2Array()
 			for point in clipped:
 				if absf(point.rotated(angle).y-plane)<.02: surface.append(point.rotated(angle))
 			check(surface.size()==2 and absf(surface[0].y-surface[1].y)<.02,"A strongly tilted tube has a horizontal free sand surface")
+	# Sample small and tall tubes, both tilt directions and partial pours.
+	for height in [112.0, 170.0, 278.0]:
+		bottle.tube_height = height
+		for capacity in [3, 4, 7]:
+			bottle.capacity = capacity
+			bottle.units.resize(capacity)
+			var bottom: float = Bottle.TOP_PADDING + height - 3
+			var unit: float = (height - 7) / capacity
+			for retained in [1, capacity - 1]:
+				bottle.active_pour_bottom = retained
+				for angle in [-Bottle.POUR_ANGLE, 1.60]:
+					bottle.pour_angle = angle
+					var first_center := Vector2.ZERO
+					for drained in [0.0, .5, 1.0]:
+						bottle.fill_units = lerpf(capacity, retained, drained)
+						var layers := bottle._tilted_layers(0, 46, bottom, unit)
+						check(layers.size() == ceili(bottle.fill_units), "Every visible layer has a shape")
+						for i in layers.size():
+							var y := bottom - i * unit
+							var area := bottle._polygon_area(bottle._band(y - unit, y, 0, 46, bottom, 23))
+							area *= clampf(bottle.fill_units - i, 0.0, 1.0)
+							check(absf(bottle._polygon_area(layers[i]) - area) < 2.0, "Tilting conserves the area of each individual layer")
+							check(not Geometry2D.triangulate_polygon(layers[i]).is_empty(), "No self-intersections or collapsed layers")
+						var center := bottle._layer_center(layers[retained - 1])
+						if drained == 0.0:
+							first_center = center
+						elif drained == 1.0:
+							check((center.x - first_center.x) * signf(angle) > .1, "Retained sand moves toward the low wall during discharge")
+	bottle.capacity = 4
+	bottle.tube_height = 278.0
+	bottle.pour_angle = 0
+	bottle.receive_sand(0)
+	var previous_y := bottle.surface_position().y
+	for step in range(1, 201):
+		bottle.receive_sand(step / 100.0)
+		var impact := bottle.surface_position().y
+		check(impact < previous_y, "The impact point rises continuously across portions")
+		previous_y = impact
+		if step % 100 == 50:
+			check(bottle.landing_peak > 0.0, "A mound forms under falling sand")
+	check(is_zero_approx(bottle.landing_peak), "The mound settles when the transfer finishes")
 	bottle.free()
 	print("POUR CONTINUITY: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)

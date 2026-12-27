@@ -143,3 +143,9 @@ As dunas usam dois planos de céu chapados, três camadas de areia e linhas com 
 Os tubos usam contorno 2, sem sombra e com apenas uma indicação discreta de vidro; a boca tem uma abertura intencional. A silhueta e os olhos do mascote foram preservados. Ícones mantêm a grade e a espessura anteriores, com abertura selecionada no símbolo de ajuda.
 
 Areia misteriosa usa o token `hidden`, um padrão diagonal leve e interrogação, independentemente da opção de símbolos de cor. A revelação cruza os preenchimentos em 280 ms. A transmissão liga a borda inferior da boca à superfície do destino, com saída e chegada defasadas pelo voo dos grãos. A porção móvel mantém superfície horizontal sob inclinação; a jogada e o resultado esperam a chegada e o assentamento.
+
+## Despejo e jornada — 0.6.13
+
+A grade e a navegação da jornada usam cartões de raio 18 e botões de raio 14, borda de uma unidade e foco de três. As duas setas compartilham o mesmo traçado espelhado. O centro das estrelas fica a 74% da altura do cartão. O título traduzido da jornada ocupa o cabeçalho ao lado do mascote e dos controles.
+
+Durante o despejo, o vidro fica mais opaco para separar as camadas dos tubos ao fundo. A boca guia o giro e a corrente entra perto do centro do destino. As camadas inferiores deslizam menos que as superiores. No ponto de chegada, a superfície se eleva até cinco unidades e volta a ficar plana. Veja a [comparação em movimento](relatorios/imagens/ajustes-0.6.13/nivel-22-comparacao.gif).

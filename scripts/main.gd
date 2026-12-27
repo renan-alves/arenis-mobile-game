@@ -60,8 +60,6 @@ var fluid_after: Dictionary
 var fluid_amount := 0
 var theme_cover: Control
 var banner_height_units := 75.0
-var fluid_travel := Vector2.ZERO
-var fluid_tilt := 0.0
 var fluid_sound_started := false
 var save_failed := false
 var services: Node
@@ -177,19 +175,15 @@ func _base(title: String, subtitle: String) -> void:
 	header.add_theme_constant_override("separation", 14)
 	header.custom_minimum_size.y = 80
 	root.add_child(header)
-	var logo := VBoxContainer.new()
-	logo.custom_minimum_size.x = 190
-	logo.add_theme_constant_override("separation", 0)
-	header.add_child(logo)
-	for item in [["arenis", 34], ["Sand Sort Challenge", 16]]:
-		var word := Label.new()
-		word.text = item[0]
-		word.add_theme_font_size_override("font_size", item[1])
-		word.add_theme_font_override("font", Identity.font(600 if item[1] == 34 else 500))
-		logo.add_child(word)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(spacer)
+	var heading := Label.new()
+	heading.name = "MenuHeading"
+	heading.text = tr(title)
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	heading.add_theme_font_size_override("font_size", 28)
+	heading.add_theme_font_override("font", Identity.font(600))
+	header.add_child(heading)
 	_icon_button(header, "settings", "Configurações", _show_settings)
 	mascot = Mascot.new()
 	mascot.dark_mode = dark_mode
@@ -197,8 +191,6 @@ func _base(title: String, subtitle: String) -> void:
 	var theme_space := Control.new()
 	theme_space.custom_minimum_size.x = Identity.ICON_BUTTON_SIZE
 	header.add_child(theme_space)
-	var heading := _label(title, 28)
-	heading.add_theme_font_override("font", Identity.font(600))
 	if not subtitle.is_empty():
 		_label(subtitle, 17, colors.muted)
 
@@ -286,7 +278,7 @@ func _build_game() -> void:
 	if is_instance_valid(desert): desert.subdued = true
 	var level: Dictionary = levels[level_index]
 	_reset_layout()
-	root.add_theme_constant_override("separation", 18)
+	root.add_theme_constant_override("separation", 6)
 	toolbar = HBoxContainer.new()
 	toolbar.add_theme_constant_override("separation", 8)
 	toolbar.custom_minimum_size.y = 80
@@ -339,6 +331,11 @@ func _build_game() -> void:
 	time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	time_label.add_theme_font_size_override("font_size", 20)
 	counter.add_child(time_label)
+	# Leave a stable lane for the tilted tube above the first row.
+	var clearance := Control.new()
+	clearance.custom_minimum_size.y = 42
+	clearance.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(clearance)
 	var center := CenterContainer.new()
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(center)
@@ -382,6 +379,7 @@ func _refresh() -> void:
 	for i in bottle_views.size():
 		var view: Control = bottle_views[i]
 		view.fill_units = -1
+		view.landing_peak = 0.0
 		view.units = game.bottles[i]
 		view.capacity = game.capacity
 		view.known = game.known
@@ -454,25 +452,12 @@ func _animate_transfer(source: int, target: int, before: Dictionary, after: Dict
 	# Incoming portions have passed the lip before they become visible here.
 	bottle_views[target].known = game.known.duplicate()
 	undo_button.disabled = true
-	var origin_view: Control = bottle_views[source]
-	var target_view: Control = bottle_views[target]
+	var origin_view: Bottle = bottle_views[source]
+	var target_view: Bottle = bottle_views[target]
 	origin_view.active_pour_bottom = before.bottles[source].size() - amount
 	origin_view.z_index = 20
 	stream.z_index = 30
-	var start: Vector2 = origin_view.global_position + Vector2(origin_view.size.x / 2, Bottle.TOP_PADDING)
-	var destination: Vector2 = target_view.mouth_position()
-	var side := -1.0 if start.x <= destination.x else 1.0
-	if absf(start.x - destination.x) < 24:
-		side = 1.0 if destination.x < size.x / 2 else -1.0
-	if destination.x + side * 76 < 125 or destination.x + side * 76 > size.x - 125:
-		side = -side
-	fluid_tilt = -side * 1.68
-	var desired := destination + Vector2(side * 30, -42)
-	var body_shift: float = sin(fluid_tilt) * origin_view.tube_height
-	desired.x = clampf(desired.x, 50 + maxf(0, body_shift), size.x - 50 + minf(0, body_shift))
-	desired.y = maxf(desired.y, board.global_position.y + 4)
-	var rotation_delta := Vector2(sin(fluid_tilt) * origin_view.tube_height, (1 - cos(fluid_tilt)) * origin_view.tube_height)
-	fluid_travel = desired - start - rotation_delta
+	origin_view.set_selected(false)
 	stream.source = origin_view.spout_position()
 	stream.target = target_view.surface_position()
 	stream.color = color
@@ -489,6 +474,7 @@ func _animate_transfer(source: int, target: int, before: Dictionary, after: Dict
 	stream.visible = false
 	origin_view.pour_offset = Vector2.ZERO
 	origin_view.pour_angle = 0
+	origin_view.pour_scale = 1.0
 	origin_view.z_index = 0
 	origin_view.active_pour_bottom = -1
 	origin_view.queue_redraw()
@@ -500,14 +486,35 @@ func _animate_transfer(source: int, target: int, before: Dictionary, after: Dict
 	mascot.look_at_point(bottle_views[target].get_global_rect().get_center(), 1.2, "destination")
 	transfer_finished.emit()
 
+# Use the mouth as the pivot. Changes in banner height or insets can move
+# the board during a transfer, so aim using the live destination each frame.
+func _position_pour(origin: Bottle, target: Bottle, pose: float) -> void:
+	var start := origin.global_position + Vector2(origin.size.x / 2, Bottle.TOP_PADDING)
+	var destination := target.mouth_position()
+	var side := 1.0 if destination.x < size.x * .5 else -1.0
+	if absf(destination.x - size.x * .5) < 2:
+		side = -1.0 if start.x < destination.x else 1.0
+	var room := size.x - destination.x if side > 0 else destination.x
+	var scale_at_lip := minf(1.0, (room - 12.0) / origin.tube_height)
+	# Keep the first row clear of the level title, mascot and timer.
+	var top_row := target.index < board.columns
+	var height := 40.0 if top_row else 50.0
+	var angle := 1.60 if top_row else Bottle.POUR_ANGLE
+	origin.pour_angle = -side * angle * pose
+	origin.pour_scale = lerpf(1.0, scale_at_lip, pose)
+	var mouth := start.lerp(destination - Vector2(0, height), pose)
+	# The base swings farther out halfway through a turn than at rest.
+	var base_shift := -sin(origin.pour_angle) * (origin.tube_height - 26.0) * origin.pour_scale
+	mouth.x = clampf(mouth.x, 30.0 - minf(0, base_shift), size.x - 30.0 - maxf(0, base_shift))
+	origin.pour_offset = mouth - start
+
 func _animate_stream(value: float) -> void:
 	if value >= 0.18 and not fluid_sound_started:
 		fluid_sound_started = true
 		audio.begin_sand()
 	var pose := smoothstep(0.0, 0.18, value) * (1 - smoothstep(0.87, 1.0, value))
-	var source_view: Control = bottle_views[fluid_source]
-	source_view.pour_offset = fluid_travel * pose
-	source_view.pour_angle = fluid_tilt * pose
+	var source_view: Bottle = bottle_views[fluid_source]
+	_position_pour(source_view, bottle_views[fluid_target], pose)
 	stream.progress = clampf((value - 0.18) / 0.66, 0, 1)
 	var drained := Stream.emitted_fraction(stream.progress)
 	var arrived := Stream.arrived_fraction(stream.progress)
@@ -516,13 +523,12 @@ func _animate_stream(value: float) -> void:
 	for j in range(maxi(source_view.active_pour_bottom, floori(source_view.fill_units)), source_view.units.size()):
 		exposed[source_view.units[j].id] = true
 	source_view.known = exposed
-	bottle_views[fluid_target].fill_units = fluid_before.bottles[fluid_target].size() + fluid_amount * arrived
+	bottle_views[fluid_target].receive_sand(fluid_before.bottles[fluid_target].size() + fluid_amount * arrived)
 	stream.source = source_view.spout_position()
 	stream.target = bottle_views[fluid_target].surface_position()
 	audio.update_sand_flow(stream.progress)
 	stream.queue_redraw()
 	source_view.queue_redraw()
-	bottle_views[fluid_target].queue_redraw()
 	mascot.look_at_point(stream.point_at(clampf(stream.progress * 1.5 - 0.25, 0, 1)), 0.3, "pour")
 
 func _undo() -> void:

@@ -16,6 +16,7 @@ func set_dark_mode(dark: bool) -> void:
 
 const EMISSION_END := 0.72
 const FLIGHT_TIME := 0.20
+const GRAINS := 320
 
 static func emitted_fraction(at: float) -> float:
 	return smoothstep(0.0, EMISSION_END, at)
@@ -29,8 +30,8 @@ func point_at(t: float) -> Vector2:
 func _draw() -> void:
 	if not visible or progress <= 0:
 		return
-	for i in 180:
-		var quantile := (i + 0.5) / 180.0
+	for i in GRAINS:
+		var quantile := (i + 0.5) / GRAINS
 		var inverse_smoothstep := 0.5 - sin(asin(1.0 - 2.0 * quantile) / 3.0)
 		var emitted_at := inverse_smoothstep * EMISSION_END
 		var t := (progress - emitted_at) / FLIGHT_TIME

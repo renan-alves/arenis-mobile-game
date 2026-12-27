@@ -12,6 +12,12 @@ Importe `project.godot` no Godot padrão (não exige .NET) e pressione F5. A tel
 
 Toque no tubo de origem e depois em um tubo vazio ou com a mesma cor no topo. Só o bloco superior é despejado, inclusive parcialmente. Um destino incompatível com areia vira a nova origem; tocar novamente na origem cancela a seleção. Desfazer também custa uma jogada. Voltar abre o menu da fase, onde fica Reiniciar.
 
+## Revisão 0.6.13 — movimento da areia e grade
+
+A corrente passa pela abertura do destino. Cada camada acompanha a inclinação do tubo, e um pequeno monte se forma e se nivela na chegada. A jornada voltou a usar cartões arredondados com mais espaço para as estrelas.
+
+[Comparativo do nível 22](docs/relatorios/imagens/ajustes-0.6.13/nivel-22-comparacao.gif) · [Relatório da execução](docs/relatorios/revisao-0.6.13.md)
+
 ## Revisão 0.6.12 — contornos e transferência
 
 Componentes geométricos com contornos abertos, cores chapadas e a paleta original preservada nos dois temas. A areia acompanha a inclinação do tubo e chega ao destino progressivamente; porções misteriosas têm padrão próprio e revelação individual. A política atual de intersticiais exige quatro conclusões elegíveis e três minutos, com os dez primeiros níveis isentos e banner permanente.

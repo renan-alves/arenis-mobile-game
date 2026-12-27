@@ -8,6 +8,24 @@ func check(condition: bool, message: String) -> void:
 	if not condition:
 		failures += 1
 		push_error(message)
+func check_aim(scene: Control, description: String) -> void:
+	var origin = scene.bottle_views[scene.fluid_source]
+	var target = scene.bottle_views[scene.fluid_target]
+	var rim: Vector2 = target.mouth_position()
+	check(scene.stream.source.distance_to(origin.spout_position()) < .01, description + " starts at the moving lip")
+	check(scene.stream.source.y < rim.y - 12 and scene.stream.target.y >= rim.y, description + " falls into the opening")
+	# Keep the entire stream, including grain radius and lateral scatter,
+	# within the inner radius (23) even when the glass is initially empty.
+	var max_drift := 0.0
+	for i in 41:
+		var point: Vector2 = scene.stream.point_at(i / 40.0)
+		max_drift = maxf(max_drift, absf(point.x - rim.x))
+	check(max_drift + 3.35 < 23.0, description + " clears both sides of the rim")
+	var base: Vector2 = origin.global_position + origin.visual_transform() * Vector2(origin.size.x * .5, origin.TOP_PADDING + origin.tube_height - 26)
+	check(base.x >= 26 * origin.pour_scale and base.x <= scene.size.x - 26 * origin.pour_scale, description + " keeps the rounded base on screen")
+	if target.index < scene.board.columns:
+		check(base.y - 26 * origin.pour_scale >= scene.mascot.get_parent().get_global_rect().end.y, description + " leaves room for the title and timer")
+
 func _initialize() -> void:
 	_run.call_deferred()
 func _run() -> void:
@@ -66,14 +84,14 @@ func _run() -> void:
 	check(absf(scene.bottle_views[0].mouth_position().x - scene.bottle_views[3].mouth_position().x) < 1, "Regression fixture aligns source above target")
 	scene._on_bottle(3)
 	await create_timer(0.5).timeout
-	check(scene.stream.source.y < scene.stream.target.y and absf(scene.stream.source.x - scene.stream.target.x) > 30, "Vertical transfer becomes a visible downward pour beside target")
+	check_aim(scene, "Vertical transfer")
 	check(absf(scene.bottle_views[0].pour_angle) > 0.25 and scene.bottle_views[0].z_index > 0, "Source tube visibly tilts above the board")
 	await scene.transfer_finished
 	await process_frame
 	check(scene.bottle_views[0].pour_offset == Vector2.ZERO and scene.bottle_views[0].pour_angle == 0, "Tube returns to grid after pour")
 	scene._undo()
 	await create_timer(0.5).timeout
-	check(scene.stream.source.y < scene.stream.target.y, "Reverse vertical transfer also pours downward")
+	check_aim(scene, "Undo into the top row")
 	await scene.transfer_finished
 	await process_frame
 	check(scene.game.moves == 2 and scene.game.bottles[0].size() == 2, "Animated undo restores board and retains its move cost")
@@ -105,6 +123,20 @@ func _run() -> void:
 	check(scene.progress.archived_records["level-051@99"].stars == 3 and scene.progress.archived_records["level-051@99"].best_moves == 5, "Prior board score is archived rather than discarded")
 	var reloaded := Progress.new(path + ".progress")
 	check(reloaded.archived_records["level-051@99"].stars == 3 and reloaded.record(campaign[50]).stars == 1, "Both board revisions survive save and reload")
+	# Level 22 pours from the right into an empty center tube. The old
+	# screen clamp shifted the source so far left that grains crossed glass.
+	scene.progress.records[campaign[20].id] = {"version": campaign[20].version, "stars": 3, "best_moves": campaign[20].minimum_moves}
+	scene._start(21, true)
+	scene._close_modal(false)
+	await process_frame
+	await process_frame
+	scene._on_bottle(5)
+	scene._on_bottle(4)
+	await create_timer(.5).timeout
+	check(scene.fluid_amount == 1 and scene.bottle_views[5].active_pour_bottom == 3, "Level 22 reproduces the three retained colors")
+	check_aim(scene, "Level 22 into the middle")
+	await scene.transfer_finished
+	check(scene.bottle_views[5].pour_scale == 1.0 and scene.game.bottles[5].size() == 3 and scene.game.bottles[4].size() == 1, "Level 22 restores tube size and leaves three layers after the pour")
 	scene.queue_free()
 	await process_frame
 	await create_timer(0.25).timeout

@@ -1,0 +1,39 @@
+{
+  "version": "0.6.13",
+  "code": 20,
+  "validation": {
+    "suites": 25,
+    "checks": 9556,
+    "failures": 0,
+    "cli_scenarios": 6
+  },
+  "geometry": {
+    "viewports": [
+      "540x800",
+      "540x960",
+      "540x1200"
+    ],
+    "tube_counts": [
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "position_pairs": 1278,
+    "failures": 0,
+    "max_lateral_offset": 4.4948,
+    "inner_radius": 23,
+    "min_drop_to_rim": 17.0682
+  },
+  "render_levels": [
+    10,
+    18,
+    22
+  ],
+  "physical_device_validated": false,
+  "play_upload": false
+}
