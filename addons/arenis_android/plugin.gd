@@ -9,7 +9,7 @@ class AndroidExport extends EditorExportPlugin:
 	func _get_android_libraries(_platform: EditorExportPlatform, _debug: bool) -> PackedStringArray:
 		return PackedStringArray(["res://addons/arenis_android/bin/arenis-android.aar"])
 	func _get_android_dependencies(_platform: EditorExportPlatform, _debug: bool) -> PackedStringArray:
-		return PackedStringArray(["com.google.android.gms:play-services-ads:25.5.0", "com.google.android.ump:user-messaging-platform:4.0.0", "com.google.android.gms:play-services-games-v2:22.1.0"])
+		return PackedStringArray(["com.google.android.play:review:2.0.2", "com.google.android.gms:play-services-ads:25.5.0", "com.google.android.ump:user-messaging-platform:4.0.0", "com.google.android.gms:play-services-games-v2:22.1.0"])
 
 var exporter: AndroidExport
 func _enter_tree() -> void:

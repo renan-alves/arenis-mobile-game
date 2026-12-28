@@ -12,6 +12,12 @@ Importe `project.godot` no Godot padrão (não exige .NET) e pressione F5. A tel
 
 Toque no tubo de origem e depois em um tubo vazio ou com a mesma cor no topo. Só o bloco superior é despejado, inclusive parcialmente. Um destino incompatível com areia vira a nova origem; tocar novamente na origem cancela a seleção. Desfazer também custa uma jogada. Voltar abre o menu da fase, onde fica Reiniciar.
 
+## Lançamento 1.0.0
+
+Campanha com 150 níveis, oito capturas por idioma, vídeo de gameplay, pedido opcional de avaliação pelo Google Play e pacote de produção com anúncios reais. O código Android final é 22. O estado do envio à loja é registrado no relatório de lançamento.
+
+[Plano de lançamento e crescimento](docs/plano-lancamento-crescimento.md) · [Prévia da ficha](docs/google-play/preview.html)
+
 ## Revisão 0.6.13 — movimento da areia e grade
 
 A corrente passa pela abertura do destino. Cada camada acompanha a inclinação do tubo, e um pequeno monte se forma e se nivela na chegada. A jornada voltou a usar cartões arredondados com mais espaço para as estrelas.

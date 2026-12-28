@@ -36,6 +36,7 @@ import java.util.Set;
 
 /** Thin SDK bridge. Game rules, scoring, cadence and merges stay in GDScript. */
 public final class ArenisAndroid extends GodotPlugin {
+    private int reviewRequest;
     private FrameLayout overlay;
     private boolean startupFrameReady;
     private AdView banner;
@@ -61,6 +62,7 @@ public final class ArenisAndroid extends GodotPlugin {
     @Override public String getPluginName() { return "ArenisAndroid"; }
     @Override public Set<SignalInfo> getPluginSignals() {
         Set<SignalInfo> signals = new HashSet<>();
+        signals.add(new SignalInfo("review_state", String.class));
         signals.add(new SignalInfo("banner_size", Integer.class, Integer.class));
         signals.add(new SignalInfo("safe_area", Integer.class, Integer.class));
         signals.add(new SignalInfo("privacy_state", Boolean.class));
@@ -376,10 +378,39 @@ public final class ArenisAndroid extends GodotPlugin {
         discard(openSnapshot); discard(conflictingSnapshot);
         openSnapshot = null; conflictingSnapshot = null; conflictId = null;
     }
+    @UsedByGodot public void request_review() {
+        runOnUiThread(() -> {
+            final int ticket = ++reviewRequest;
+            final Activity activity = getActivity();
+            if (disposed || activity == null || showingAd || is_debug_build()) {
+                emitSignal("review_state", "unavailable");
+                return;
+            }
+            try {
+                com.google.android.play.core.review.ReviewManager manager =
+                    com.google.android.play.core.review.ReviewManagerFactory.create(activity);
+                manager.requestReviewFlow().addOnCompleteListener(task -> {
+                    if (disposed || ticket != reviewRequest) return;
+                    if (!task.isSuccessful() || activity.isFinishing() || activity.isDestroyed()) {
+                        emitSignal("review_state", "unavailable");
+                        return;
+                    }
+                    try {
+                        emitSignal("review_state", "started");
+                        manager.launchReviewFlow(activity, task.getResult()).addOnCompleteListener(result -> {
+                            if (!disposed && ticket == reviewRequest) emitSignal("review_state", "finished");
+                        });
+                    } catch (Exception error) { emitSignal("review_state", "unavailable"); }
+                });
+            } catch (Exception error) { emitSignal("review_state", "unavailable"); }
+        });
+    }
+    @UsedByGodot public void cancel_review() { runOnUiThread(() -> ++reviewRequest); }
     @Override public void onMainPause() { if (banner != null) banner.pause(); }
     @Override public void onMainResume() { if (banner != null) banner.resume(); if (overlay != null) overlay.post(() -> { measure(); applySystemBarTheme(); }); }
     @Override public void onMainDestroy() {
         disposed = true;
+        ++reviewRequest;
         ++adRequest; ++cloudRequest; ++gamesRequest; handler.removeCallbacksAndMessages(null); closeSnapshots();
         if (banner != null) { banner.destroy(); banner = null; }
         interstitial = null;

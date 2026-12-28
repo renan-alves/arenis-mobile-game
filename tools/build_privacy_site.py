@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = 'Arenis: Sand Sort Challenge'
-DATE = '2026-11-22'
+DATE = '2026-12-27'
 LINKS = {
     'ads': 'https://developers.google.com/admob/android/privacy/play-data-disclosure',
     'google': 'https://policies.google.com/privacy',
@@ -20,7 +20,7 @@ LINKS = {
 
 CONTENT = {
  'pt-BR': {
-  'title': 'Política de Privacidade', 'date': 'Atualizada em 22 de novembro de 2026',
+  'title': 'Política de Privacidade', 'date': 'Atualizada em 27 de dezembro de 2026',
   'lead': 'Entenda como seus dados são tratados enquanto você joga, vê anúncios ou escolhe sincronizar seu progresso.',
   'contact': 'Contato de privacidade e suporte', 'languages': 'Idioma da página',
   'draft': 'Rascunho local: o contato público ainda precisa ser definido.',
@@ -74,7 +74,7 @@ CONTENT = {
   ],
  },
  'en': {
-  'title': 'Privacy Policy', 'date': 'Updated November 22, 2026',
+  'title': 'Privacy Policy', 'date': 'Updated December 27, 2026',
   'lead': 'How your data is handled while you play, see ads or choose to sync your progress.',
   'contact': 'Privacy and support contact', 'languages': 'Page language',
   'draft': 'Local draft: a public contact email still needs to be provided.',
@@ -128,7 +128,7 @@ CONTENT = {
   ],
  },
  'es-419': {
-  'title': 'Política de Privacidad', 'date': 'Actualizada el 22 de noviembre de 2026',
+  'title': 'Política de Privacidad', 'date': 'Actualizada el 27 de diciembre de 2026',
   'lead': 'Cómo se tratan tus datos mientras juegas, ves anuncios o eliges sincronizar tu progreso.',
   'contact': 'Contacto de privacidad y soporte', 'languages': 'Idioma de la página',
   'draft': 'Borrador local: falta definir el correo de contacto público.',
@@ -190,6 +190,12 @@ LABELS = {
  'en': {'ads':'the SDK disclosures', 'google':'Google’s Privacy Policy', 'partners':'how Google uses data', 'delete':'the Play Games deletion instructions', 'github':'GitHub’s Privacy Statement'},
  'es-419': {'ads':'los detalles del SDK', 'google':'la Política de Privacidad de Google', 'partners':'cómo usa Google los datos', 'delete':'las instrucciones de eliminación de Play Games', 'github':'la Política de Privacidad de GitHub'},
 }
+
+# Review cadence stays on-device; the optional form is operated by Google Play.
+REVIEW_DISCLOSURE = {'pt-BR': ['O app registra localmente a quantidade de sessões, a primeira abertura e a data do último pedido de avaliação para limitar a frequência desses pedidos. Esses registros não são enviados a um servidor do Arenis.', 'A avaliação opcional usa o formulário oficial do Google Play. Somente você decide enviá-la. O Google trata a nota e o comentário conforme seus termos e pode publicá-los na loja. O Arenis não recebe confirmação de que você avaliou. Você pode remover sua avaliação pela Conta do Google ou pela Play Store.'], 'en': ['The app stores session counts, first launch and the date of its last review request locally to limit how often it asks. Arenis does not upload these records to its own server.', 'Optional ratings use the official Google Play form. You decide whether to submit a rating. Google processes the rating and comment under its terms and may publish them on the store. Arenis does not learn whether you reviewed the game. You can delete a review in your Google Account or the Play Store.'], 'es-419': ['La app guarda localmente el número de sesiones, la primera apertura y la fecha de la última solicitud de reseña para limitar su frecuencia. Arenis no envía estos registros a un servidor propio.', 'Las reseñas opcionales usan el formulario oficial de Google Play. Tú decides si envías una. Google trata la puntuación y el comentario según sus términos y puede publicarlos en la tienda. Arenis no recibe confirmación de que hayas dejado una reseña. Puedes eliminarla desde tu Cuenta de Google o Play Store.']}
+for _locale, _data in CONTENT.items():
+    _data['sections'][1][2].append(REVIEW_DISCLOSURE[_locale][0])
+    _data['sections'][8][2].append(REVIEW_DISCLOSURE[_locale][1])
 
 def build(email: str, draft: bool = False):
     if not draft and not re.fullmatch(r'[A-Za-z0-9.!#$%&\x27*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}', email):

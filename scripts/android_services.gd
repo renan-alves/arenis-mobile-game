@@ -5,6 +5,11 @@ signal progress_changed
 signal safe_area_changed(width_px: float, top_px: float)
 const State = preload("res://scripts/service_state.gd")
 const Cloud = preload("res://scripts/cloud_records.gd")
+const ReviewPolicy = preload("res://scripts/review_policy.gd")
+var reviews: RefCounted
+var review_waiting := false
+var review_started := false
+var review_timeout := 0.0
 var state: RefCounted
 var progress: RefCounted
 var levels: Array = []
@@ -27,10 +32,13 @@ var cloud_timeout := 0.0
 func _ready() -> void:
 	if state == null:
 		state = State.new()
+	reviews = ReviewPolicy.new(state.path + ".reviews")
 	if Engine.has_singleton("ArenisAndroid"):
 		native = Engine.get_singleton("ArenisAndroid")
 		for entry in [["banner_size", _banner_size], ["privacy_state", _privacy_state], ["interstitial_state", _interstitial_state], ["cloud_snapshot", _cloud_snapshot], ["cloud_state", _cloud_state]]:
 			native.connect(entry[0], entry[1])
+		if native.has_signal("review_state"):
+			native.connect("review_state", _review_state)
 		cloud_available = native.is_cloud_configured()
 		cloud_debug_details = native.is_debug_build()
 		native.safe_area.connect(func(width: int, top: int): safe_area_changed.emit(float(width), float(top)))
@@ -49,7 +57,17 @@ func completed(level: Dictionary) -> void:
 	request_sync()
 
 func transition(action: Callable, level: Dictionary) -> void:
-	if ad_waiting:
+	if ad_waiting or review_waiting:
+		return
+	var completed_levels := 0
+	for item in levels:
+		if not progress.record(item).is_empty(): completed_levels += 1
+	if native != null and native.has_method("request_review") and native.has_signal("review_state") and reviews.eligible(completed_levels) and reviews.mark_requested():
+		continuation = action
+		review_waiting = true
+		review_started = false
+		review_timeout = 8.0
+		native.request_review()
 		return
 	if native == null or not state.can_show_interstitial(int(level.get("number", 0))):
 		action.call()
@@ -60,7 +78,20 @@ func transition(action: Callable, level: Dictionary) -> void:
 	ad_timeout = 3.0
 	native.show_interstitial()
 
+func _review_state(event: String) -> void:
+	if not review_waiting: return
+	if event == "started":
+		review_started = true
+	elif event in ["finished", "unavailable"]:
+		review_waiting = false
+		_finish_ad()
+
 func _process(delta: float) -> void:
+	if review_waiting and not review_started:
+		review_timeout -= delta
+		if review_timeout <= 0:
+			native.cancel_review()
+			_review_state("unavailable")
 	if syncing or cloud_connecting:
 		cloud_timeout -= delta
 		if cloud_timeout <= 0:

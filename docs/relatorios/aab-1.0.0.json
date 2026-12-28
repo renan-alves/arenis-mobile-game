@@ -1,0 +1,70 @@
+{
+  "artifact": "build/android/arenis-1.0.0-release.aab",
+  "package": "com.frontmakers.arenis",
+  "version": "1.0.0",
+  "code": 22,
+  "debuggable": false,
+  "test_ads": false,
+  "review_runtime_present": true,
+  "production_ad_units_present": true,
+  "bytes": 82770370,
+  "sha256": "b135d4eda62afcf3197af00b927834e321935d80b3c8a2bd41290208bdff067b",
+  "levels": 150,
+  "locales": 3,
+  "private_assets_absent": true,
+  "native_symbols_matched": [
+    {
+      "library": "arm64-v8a/libc++_shared.so",
+      "build_id": "ba615e4ff75bc2d8ba1eee93f983e02bc427c433",
+      "matched": true
+    },
+    {
+      "library": "arm64-v8a/libgodot_android.so",
+      "build_id": "270121fef88100c19643517c328b5868e01d345c",
+      "matched": true
+    },
+    {
+      "library": "armeabi-v7a/libc++_shared.so",
+      "build_id": "4dcbebec34af5743a8ca1c37483a5c82c8f665e4",
+      "matched": true
+    },
+    {
+      "library": "armeabi-v7a/libgodot_android.so",
+      "build_id": "f6c7dcbae7e492fc758d1f42861f1e85be5dc603",
+      "matched": true
+    },
+    {
+      "library": "x86_64/libc++_shared.so",
+      "build_id": "3013104c45517f8ad33d82df55191b7cec21204d",
+      "matched": true
+    },
+    {
+      "library": "x86_64/libgodot_android.so",
+      "build_id": "ae8c6200a500554c8ea0a5ca4317c45b008d28e3",
+      "matched": true
+    }
+  ],
+  "elf_16kb_alignment": [
+    {
+      "library": "arm64-v8a/libc++_shared.so",
+      "minimum_load_alignment": 16384
+    },
+    {
+      "library": "arm64-v8a/libgodot_android.so",
+      "minimum_load_alignment": 16384
+    },
+    {
+      "library": "x86_64/libc++_shared.so",
+      "minimum_load_alignment": 16384
+    },
+    {
+      "library": "x86_64/libgodot_android.so",
+      "minimum_load_alignment": 16384
+    }
+  ],
+  "mapping_file_present": false,
+  "signature_verified": true,
+  "bundletool_validated": true,
+  "bundle_page_alignment": "PAGE_ALIGNMENT_16K",
+  "public_upload_performed": false
+}

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://arenis.frontmakers.com/sitemap.xml
