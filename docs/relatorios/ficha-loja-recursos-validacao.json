@@ -1,0 +1,44 @@
+{
+  "status": "prepared_not_applied",
+  "locales": [
+    {
+      "locale": "pt-BR",
+      "title": "Arenis: Desafio das Cores",
+      "title_chars": 25,
+      "short_chars": 63,
+      "full_chars": 1494,
+      "screenshots": 8,
+      "screenshot_size": "1080x1920",
+      "local_video_seconds": 25,
+      "local_video_size": "720x1280",
+      "store_video": "omitted at user request"
+    },
+    {
+      "locale": "en-US",
+      "title": "Arenis: Sand Sort Puzzle",
+      "title_chars": 24,
+      "short_chars": 74,
+      "full_chars": 1348,
+      "screenshots": 8,
+      "screenshot_size": "1080x1920",
+      "local_video_seconds": 25,
+      "local_video_size": "720x1280",
+      "store_video": "omitted at user request"
+    },
+    {
+      "locale": "es-419",
+      "title": "Arenis: Desafío de Colores",
+      "title_chars": 26,
+      "short_chars": 74,
+      "full_chars": 1557,
+      "screenshots": 8,
+      "screenshot_size": "1080x1920",
+      "local_video_seconds": 25,
+      "local_video_size": "720x1280",
+      "store_video": "omitted at user request"
+    }
+  ],
+  "video_uploaded": false,
+  "youtube_publication": false,
+  "archive": "C:\\git-workspace\\arenis-mobile-game\\build\\arenis-google-play-listing.zip"
+}

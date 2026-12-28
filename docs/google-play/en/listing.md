@@ -1,23 +1,25 @@
-# Arenis: Sand Sort Challenge
+# Arenis: Sand Sort Puzzle
 
 ## Short description
 
-Sort sand by color in 150 logic puzzles with hidden layers and locked tubes.
+Sort sand by color through 150 puzzles with hidden layers and locked tubes
 
 ## Full description
 
-Sort colorful sand in 150 puzzles set among desert dunes. A coral layer covers a blue one. Should you use the last empty tube now or save it for your next move?
+Arenis is a sand sorting game about matching colors in test tubes. Plan each pour across 150 puzzle levels, with minimalist dunes, soft colors and challenges that grow as you progress.
 
-How to play
-Tap one tube, then another to pour the top layer. The receiving tube needs room and must be empty or have the same color on top. To finish a level, leave each tube either empty or filled with a single color.
+HOW TO PLAY
+Tap a tube, then another to pour the sand on top. Adjacent layers of the same color move as a block. The receiving tube needs room and must be empty or have the same color on top. If the whole block will not fit, transfer the part that does. Finish with every tube either empty or filled with a single color.
 
-Discover what lies beneath
-The first levels give you room to experiment. As you progress, uncover hidden sand and unlock tubes. Some puzzles give you a limited number of moves. Others challenge you to finish before time runs out.
+UNCOVER NEW CHALLENGES
+Start with levels without limits, then discover hidden sand layers and locked tubes along the way. Some levels limit your moves. Others challenge you to finish before time runs out.
 
-Find a shorter solution
-Replay completed levels and try to earn three stars in fewer moves. You can undo a move, but each undo counts as a move too.
+AIM FOR THREE STARS
+Complete levels to unlock the next ones, then replay earlier puzzles to find shorter solutions. Undoing a pour counts as a move too. You can retry without a lives limit.
 
-Play your way
-Choose a light or dark theme and turn on symbols to help tell the colors apart. A little desert companion follows each pour with its eyes.
+MAKE THE DESERT YOURS
+Switch between light and dark themes and enable symbols to help tell colors apart. A little companion follows your moves with its eyes, while a subtle sand sound accompanies each pour.
 
-Available in English, Portuguese and Spanish.
+Available in English, Portuguese and Latin American Spanish. Progress is saved on your device; syncing with Google Play Games is optional.
+
+Arenis includes banners and video ads at some transitions. No reward depends on watching an ad.

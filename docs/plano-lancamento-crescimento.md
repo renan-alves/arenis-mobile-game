@@ -70,3 +70,7 @@ A distribuição em redes sociais exige contas e destinos definidos. Não foram 
 ## Critérios de sucesso
 
 O primeiro objetivo é permitir descobrir, instalar e jogar sem falhas impeditivas, com uma ficha que represente o produto. Depois será estabelecida uma linha de base por mercado para conversão, retenção e receita. Não foram fixados alvos numéricos sem dados do Arenis. Downloads, avaliações e disponibilidade pública precisam ser verificados no Console e na loja após aprovação.
+
+## Revisão da ficha após o lançamento
+
+O usuário escolheu o título localizado pt-BR Arenis: Desafio das Cores e recusou publicação do vídeo no YouTube. A ficha ficará sem vídeo de prévia. Textos e recursos revisados estão preparados no repositório; a aplicação no Console continua pendente. Consulte docs/relatorios/ficha-loja-recursos.md para a situação efetiva, que substitui o estado anterior desta frente. O nome interno do app permanece Arenis: Sand Sort Challenge.

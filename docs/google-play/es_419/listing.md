@@ -1,23 +1,25 @@
-# Arenis: Sand Sort Challenge
+# Arenis: Desafío de Colores
 
 ## Descripción breve
 
-Ordena la arena por colores en 150 niveles de lógica y rompecabezas.
+Separa arena por colores en 150 retos con capas ocultas y tubos bloqueados
 
 ## Descripción completa
 
-Ordena la arena de colores en 150 niveles de rompecabezas entre las dunas. Una capa coral cubre una azul. ¿Conviene usar el último tubo vacío ahora o reservarlo para la próxima jugada?
+Arenis es un juego de ordenar arena por colores en tubos de ensayo. Planea cada transferencia a lo largo de 150 niveles de rompecabezas, con dunas minimalistas, colores suaves y desafíos que crecen a medida que avanzas.
 
-Cómo jugar
-Toca un tubo y luego otro para verter la arena de arriba. El segundo tubo debe tener espacio y estar vacío o tener el mismo color en la parte superior. Para completar el nivel, deja cada tubo vacío o lleno de un solo color.
+CÓMO JUGAR
+Toca un tubo y luego otro para verter la arena de arriba. Las capas contiguas del mismo color forman un bloque. El segundo tubo debe tener espacio y estar vacío o tener el mismo color en la parte superior. Si no cabe todo el bloque, se transfiere la parte que sí cabe. Para completar el nivel, deja cada tubo vacío o lleno de un solo color.
 
-Descubre qué esconden las capas
-Los primeros niveles te dan espacio para experimentar. A medida que avanzas, aparecen capas de arena misteriosa y tubos bloqueados. En algunos niveles tienes movimientos limitados. En otros, el reto es terminar antes de que se acabe el tiempo.
+DESCUBRE NUEVOS RETOS
+Empieza con niveles sin límites y encuentra capas de arena misteriosa y tubos bloqueados durante el recorrido. Algunos niveles limitan tus movimientos. Otros te desafían a terminar antes de que se acabe el tiempo.
 
-Encuentra un camino más corto
-Vuelve a los niveles que completaste e intenta conseguir tres estrellas con menos movimientos. Puedes deshacer una jugada, pero hacerlo también cuenta como movimiento.
+BUSCA LAS TRES ESTRELLAS
+Completa niveles para desbloquear los siguientes y vuelve a los anteriores para encontrar soluciones más cortas. Deshacer una transferencia también cuenta como movimiento. Puedes volver a intentarlo sin límite de vidas.
 
-Juega a tu manera
-Elige el tema claro u oscuro y activa los símbolos para distinguir los colores. Mientras juegas, una pequeña mascota sigue con la mirada cada caída de arena.
+UN DESIERTO A TU MANERA
+Alterna entre los temas claro y oscuro y activa símbolos para distinguir los colores. Una pequeña mascota sigue tus movimientos con la mirada, mientras un sonido discreto de arena acompaña cada transferencia.
 
-Disponible en español, inglés y portugués.
+Disponible en español de Latinoamérica, inglés y portugués. El progreso se guarda en el dispositivo; la sincronización con Google Play Games es opcional.
+
+Arenis incluye banners y anuncios de video en algunas transiciones. Ninguna recompensa depende de ver anuncios.

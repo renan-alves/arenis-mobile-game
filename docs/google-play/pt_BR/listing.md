@@ -1,23 +1,25 @@
-# Arenis: Sand Sort Challenge
+# Arenis: Desafio das Cores
 
 ## Descrição curta
 
-Organize a areia por cores em 150 níveis de quebra-cabeças e desafios de lógica.
+Separe areia por cores em 150 desafios de lógica entre as dunas
 
 ## Descrição completa
 
-Separe a areia colorida em 150 níveis de quebra-cabeças entre as dunas. Uma camada coral cobre uma azul. Vale a pena usar o último tubo vazio agora ou guardá-lo para a próxima jogada?
+Arenis é um jogo de separar areia por cores em tubos de ensaio. Planeje cada transferência em uma jornada de 150 níveis de quebra-cabeças, com dunas minimalistas, cores suaves e desafios que crescem conforme você avança.
 
-Como jogar
-Toque em um tubo e depois em outro para despejar a areia do topo. O destino precisa ter espaço e estar vazio ou ter a mesma cor por cima. Para completar o nível, deixe cada tubo vazio ou cheio de uma única cor.
+COMO JOGAR
+Toque em um tubo e depois em outro para despejar a areia do topo. Cores iguais que estão juntas formam um bloco. O destino precisa ter espaço e estar vazio ou ter a mesma cor por cima. Se não couber tudo, transfira a parte que cabe. Para concluir, deixe os tubos vazios ou cheios de uma única cor.
 
-Descubra o que as camadas escondem
-Os primeiros níveis dão espaço para experimentar. Conforme você avança, surgem porções de areia misteriosa e tubos trancados. Em algumas fases, cada movimento conta. Em outras, o desafio é terminar antes que o tempo acabe.
+DESCUBRA NOVOS DESAFIOS
+Comece com fases sem limites e encontre camadas de areia misteriosa e tubos trancados ao longo do caminho. Algumas fases têm limite de jogadas; outras desafiam você a terminar antes que o tempo acabe.
 
-Encontre um caminho mais curto
-Volte aos níveis concluídos e tente conquistar três estrelas com menos jogadas. Você pode desfazer um movimento, mas ele também entra na contagem.
+BUSQUE AS TRÊS ESTRELAS
+Conclua níveis para abrir os próximos e volte aos anteriores para encontrar soluções com menos movimentos. Desfazer uma transferência também conta como jogada. Você pode tentar novamente sem limite de vidas.
 
-Jogue do seu jeito
-Escolha o tema claro ou escuro e ative símbolos para distinguir as cores. Enquanto você joga, um pequeno mascote acompanha cada queda de areia com o olhar.
+UM DESERTO DO SEU JEITO
+Alterne entre os temas claro e escuro e ative símbolos para distinguir as cores. Um pequeno mascote acompanha suas jogadas com o olhar, enquanto o som discreto da areia dá ritmo a cada transferência.
 
-Disponível em português, inglês e espanhol.
+O jogo está disponível em português, inglês e espanhol da América Latina. O progresso fica salvo no aparelho; a sincronização com o Google Play Games é opcional.
+
+Arenis contém banners e anúncios de vídeo em algumas transições. Nenhuma recompensa depende de assistir a anúncios.
